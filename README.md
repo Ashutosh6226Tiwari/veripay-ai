@@ -33,18 +33,15 @@ VeriPay-AI addresses this with an accessible, dual-mode Android app (Merchant Mo
 | Hindi / English Toggle with TTS | Top-bar language switcher persisted in DataStore Preferences (defaults to Hindi). Updates UI labels, bundled fonts (`Plus Jakarta Sans`, `Noto Sans Devanagari`, `JetBrains Mono`), and Android `TextToSpeech` output (`hi-IN` / `en-IN`). | Yes (once Android Hindi/English TTS voice data is installed on the device) |
 | Viva Demo Simulator | Provides 4 one-tap simulated scenarios (Genuine Merchant Credit, Fake Screenshot Attack, Active Call + AnyDesk Collect Scam, Phishing KYC SMS) with a live millisecond latency and threat-count metrics footer. | Partial (Scenarios 1 and 3 run offline; Scenarios 2 and 4 call Gemini AI) |
 
-## App Screens
+## Screenshots
 
-The app consists of six primary views. Device screenshots can be placed in `docs/screenshots/` under the paths below:
+| Home (Shield Dashboard) | Screenshot Verifier | SMS Scam Analyzer |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/home.jpg" alt="Home Screen" width="240" /> | <img src="docs/screenshots/scan.jpg" alt="Screenshot Verifier" width="240" /> | <img src="docs/screenshots/sms.jpg" alt="SMS Scam Analyzer" width="240" /> |
+| **Context Risk Shield** | **Emergency Risk Overlay** | **Viva Demo Simulator** |
+| <img src="docs/screenshots/security.jpg" alt="Context Risk Shield" width="240" /> | <img src="docs/screenshots/emergency_overlay.jpg" alt="Emergency Risk Overlay" width="240" /> | <img src="docs/screenshots/demo.jpg" alt="Viva Demo Simulator" width="240" /> |
 
-| Screen | Description | Target Asset Path |
-| --- | --- | --- |
-| Home (Shield Dashboard) | Live Suraksha status banner, Merchant/Elderly mode switcher, permission setup banner, verified bank credit ledger, and recent security activity feed. | `docs/screenshots/home.png` |
-| Screenshot Verifier | Camera capture, Android Photo Picker, bundled genuine/fake sample receipt testers, Gemini Vision verdict card, and Hindi/English TTS replay. | `docs/screenshots/scan.png` |
-| SMS Scam Analyzer | Quick preset chips, live captured notification chips, Sender ID + SMS text input, DLT validation badge, confidence progress bar, and risk flags. | `docs/screenshots/sms.png` |
-| Context Risk Shield | Live cellular/VoIP call and remote-access app telemetry, interactive UPI Collect / VPA risk evaluator, simulation switches, and local Scam VPA registry. | `docs/screenshots/security.png` |
-| Emergency Risk Overlay | Full-screen pulsing crimson modal triggered on `CRITICAL` scores (`>= 70`) with vibration, bilingual warning, Speak Again, Block & Report, and Dismiss actions. | `docs/screenshots/emergency_overlay.png` |
-| Viva Demo Simulator | Four 1-tap simulated attack/credit scenarios with a live Latency & Accuracy Metrics footer (Avg Latency, Verified UTRs, Threats Caught). | `docs/screenshots/demo.png` |
+> Note: These images are UI previews matching the current Compose screens; replace the files in `docs/screenshots/` with live physical-device captures whenever desired.
 
 ## System Design and Architecture
 
