@@ -25,49 +25,207 @@ VeriPay-AI addresses this with an accessible, dual-mode Android app (Merchant Mo
 | Hindi / English Toggle with TTS | Top-bar language switcher persisted in DataStore Preferences (defaults to Hindi). Updates UI labels, bundled fonts (`Plus Jakarta Sans`, `Noto Sans Devanagari`, `JetBrains Mono`), and Android `TextToSpeech` output (`hi-IN` / `en-IN`). | Yes (once Android Hindi/English TTS voice data is installed on the device) |
 | Viva Demo Simulator | Provides 4 one-tap simulated scenarios (Genuine Merchant Credit, Fake Screenshot Attack, Active Call + AnyDesk Collect Scam, Phishing KYC SMS) with a live millisecond latency and threat-count metrics footer. | Partial (Scenarios 1 and 3 run offline; Scenarios 2 and 4 call Gemini AI) |
 
-## Screenshots
+## App Screens
 
-Drop real device screenshots into `docs/screenshots/` using the exact filenames listed below.
+The app consists of six primary views. Device screenshots can be placed in `docs/screenshots/` under the paths below:
 
-| Screen | Filename | Preview |
+| Screen | Description | Target Asset Path |
 | --- | --- | --- |
-| Home (Shield Dashboard) | `docs/screenshots/home.png` | ![Home Screen](docs/screenshots/home.png) |
-| Screenshot Verifier | `docs/screenshots/scan.png` | ![Screenshot Verifier](docs/screenshots/scan.png) |
-| SMS Scam Analyzer | `docs/screenshots/sms.png` | ![SMS Analyzer](docs/screenshots/sms.png) |
-| Context Risk Shield | `docs/screenshots/security.png` | ![Context Risk Shield](docs/screenshots/security.png) |
-| Emergency Risk Overlay | `docs/screenshots/emergency_overlay.png` | ![Emergency Risk Overlay](docs/screenshots/emergency_overlay.png) |
-| Viva Demo Simulator | `docs/screenshots/demo.png` | ![Viva Demo Simulator](docs/screenshots/demo.png) |
+| Home (Shield Dashboard) | Live Suraksha status banner, Merchant/Elderly mode switcher, permission setup banner, verified bank credit ledger, and recent security activity feed. | `docs/screenshots/home.png` |
+| Screenshot Verifier | Camera capture, Android Photo Picker, bundled genuine/fake sample receipt testers, Gemini Vision verdict card, and Hindi/English TTS replay. | `docs/screenshots/scan.png` |
+| SMS Scam Analyzer | Quick preset chips, live captured notification chips, Sender ID + SMS text input, DLT validation badge, confidence progress bar, and risk flags. | `docs/screenshots/sms.png` |
+| Context Risk Shield | Live cellular/VoIP call and remote-access app telemetry, interactive UPI Collect / VPA risk evaluator, simulation switches, and local Scam VPA registry. | `docs/screenshots/security.png` |
+| Emergency Risk Overlay | Full-screen pulsing crimson modal triggered on `CRITICAL` scores (`>= 70`) with vibration, bilingual warning, Speak Again, Block & Report, and Dismiss actions. | `docs/screenshots/emergency_overlay.png` |
+| Viva Demo Simulator | Four 1-tap simulated attack/credit scenarios with a live Latency & Accuracy Metrics footer (Avg Latency, Verified UTRs, Threats Caught). | `docs/screenshots/demo.png` |
 
-## Architecture
+## System Design and Architecture
 
 VeriPay-AI follows an MVVM structure with a single activity (`MainActivity`) hosting five Jetpack Compose screens driven by `VeriPayViewModel` and Kotlin `StateFlow`. Local rules, device telemetry, Room persistence, and Android speech/TTS stay on-device, while multimodal OCR, SMS NLP, and voice Q&A call Gemini through Firebase AI Logic (`Firebase.ai`) protected by Firebase App Check.
 
+### System Design Diagram
+
 ```mermaid
-flowchart TD
-    UI["Jetpack Compose UI (com.example.ui.screens & components)<br/>MainActivity, HomeShieldScreen, MerchantScanScreen,<br/>SmsCheckScreen, RiskShieldScreen, VivaDemoScreen,<br/>VoiceAssistantDialog, EmergencyRiskOverlay"]
+flowchart TB
+    subgraph UI["Presentation Layer (Jetpack Compose · Material 3)"]
+        MA["MainActivity<br/>Adaptive Scaffold (NavBar / NavRail) + Voice FAB"]
+        S1["HomeShieldScreen"]
+        S2["MerchantScanScreen"]
+        S3["SmsCheckScreen"]
+        S4["RiskShieldScreen"]
+        S5["VivaDemoScreen"]
+        C1["VoiceAssistantDialog"]
+        C2["EmergencyRiskOverlay"]
+        MA --> S1 & S2 & S3 & S4 & S5 & C1 & C2
+    end
 
-    VM["VeriPayViewModel (com.example.ui)"]
+    subgraph STATE["State & Orchestration Layer"]
+        VM["VeriPayViewModel<br/>StateFlow UI States · Latency Timing · Demo Triggers"]
+    end
 
-    PARSERS["SecurityParsers (com.example.domain)<br/>DLT regex, UTR/amount extraction,<br/>SMS heuristics, Context Risk Engine"]
+    subgraph DOMAIN["On-Device Intelligence & Native OS Layer"]
+        SP["SecurityParsers<br/>TRAI DLT Regex · 12-Digit UTR · SMS Heuristics · Risk Engine"]
+        BNL["BankNotificationListener<br/>NotificationListenerService + NotificationEventBus"]
+        DCH["DeviceContextHelper<br/>TelephonyManager · AudioManager · PackageManager"]
+        VAE["VoiceAlertEngine<br/>TextToSpeech (hi-IN/en-IN) · SpeechRecognizer · Vibrator"]
+    end
 
-    SERVICES["Android Services & Helpers (com.example.service)<br/>BankNotificationListener + NotificationEventBus,<br/>DeviceContextHelper, VoiceAlertEngine"]
+    subgraph DATA["Local Persistence Layer (Offline-Ready)"]
+        PREFS["UserPreferencesRepository<br/>DataStore: veripay_preferences"]
+        REPO["VeriPayRepository -> VeriPayDao"]
+        ROOM[("Room SQLite<br/>veripay_ai_ledger.db<br/>bank_alerts | scam_vpas | risk_events")]
+        REPO <--> ROOM
+    end
 
-    PREFS["UserPreferencesRepository<br/>(DataStore: veripay_preferences)"]
-
-    REPO["VeriPayRepository -> VeriPayDao -> VeriPayDatabase<br/>(Room SQLite: veripay_ai_ledger.db)"]
-
-    AI["GeminiSecurityService + configureAppCheck<br/>(com.example.ai -> Firebase AI Logic)"]
-
-    GEMINI["Google Gemini via Firebase AI Logic<br/>Primary: gemini-4-hydrogen<br/>Fallback: gemini-3.5-flash-lite"]
+    subgraph CLOUD["Cloud AI Layer (Firebase AI Logic + App Check)"]
+        AC["configureAppCheck()<br/>Debug / reCAPTCHA Provider"]
+        GSS["GeminiSecurityService<br/>Structured JSON Schemas + Timeout Failover"]
+        GEM["Google Gemini<br/>Primary: gemini-4-hydrogen (25s)<br/>Fallback: gemini-3.5-flash-lite (35s)"]
+        AC --> GSS --> GEM
+    end
 
     UI <--> VM
-    VM --> PARSERS
-    VM <--> SERVICES
+    VM --> SP
+    VM <--> BNL
+    VM <--> DCH
+    VM <--> VAE
     VM <--> PREFS
     VM <--> REPO
-    SERVICES --> REPO
-    VM --> AI
-    AI --> GEMINI
+    BNL --> REPO
+    VM --> GSS
+```
+
+### Local Database Schema (`veripay_ai_ledger.db`)
+
+```mermaid
+erDiagram
+    bank_alerts {
+        INTEGER id PK
+        TEXT utrNumber UK
+        REAL amount
+        TEXT senderHeader
+        TEXT payerName
+        TEXT rawText
+        INTEGER receivedAt
+    }
+
+    scam_vpas {
+        TEXT vpa PK
+        INTEGER reportCount
+        TEXT category
+        INTEGER lastReported
+    }
+
+    risk_events {
+        INTEGER id PK
+        TEXT eventType
+        INTEGER riskScore
+        TEXT riskLevel
+        TEXT hindiWarning
+        TEXT englishWarning
+        INTEGER latencyMs
+        INTEGER createdAt
+    }
+```
+
+## Core Workflows
+
+### 1. Merchant Payment Screenshot Verification Workflow
+
+```mermaid
+sequenceDiagram
+    actor Merchant
+    participant UI as MerchantScanScreen
+    participant VM as VeriPayViewModel
+    participant AI as GeminiSecurityService
+    participant DB as Room (bank_alerts / risk_events)
+    participant TTS as VoiceAlertEngine
+
+    Merchant->>UI: Take Photo / Pick Screenshot / Test Sample
+    UI->>VM: verifyScreenshotUri() or verifyBundledSampleScreenshot()
+    VM->>AI: analyzePaymentScreenshot(bitmap <= 1280px)
+    AI-->>VM: JSON (extractedUtr, extractedAmount, payerName, paymentApp, tamperingFlags)
+    VM->>DB: findBankAlertByUtr(extractedUtr)
+    DB-->>VM: Matched BankAlertEntity or null
+    Note over VM: Verified iff matchedAlert != null,<br/>amount matches (< 0.5 diff), and tamperingFlags is empty
+    VM->>DB: logRiskEvent(SCREENSHOT_VERIFIED or FAKE_SCREENSHOT_BLOCKED)
+    VM-->>UI: ScreenshotUiState.Result (Green Verified / Red Fake + latency ms)
+    alt Verified
+        VM->>TTS: speak(Hindi/English confirmation)
+    else Fake or Unverified
+        VM->>TTS: vibrateEmergency() + speak(fraud warning)
+    end
+```
+
+### 2. Live Bank Notification Ingestion & SMS Scam Analysis Workflow
+
+```mermaid
+flowchart TD
+    N["Incoming OS Notification<br/>(SMS / GPay / PhonePe / Paytm / Bank)"] --> BNL["BankNotificationListener.onNotificationPosted()"]
+    BNL --> FILT{"Matches monitored package hint<br/>or payment/bank keywords?"}
+    FILT -- No --> IGN["Ignore notification"]
+    FILT -- Yes --> CRED{"SecurityParsers.isLikelyBankCreditNotification()<br/>(credit keyword + amount + not collect + non-10-digit sender)"}
+
+    CRED -- Yes --> SAVE["Insert BankAlertEntity into Room (bank_alerts)<br/>Log LIVE_BANK_CREDIT to risk_events"]
+    SAVE --> BUS1["NotificationEventBus -> VeriPayViewModel"]
+    BUS1 --> SPEAK1["Auto-speak credit amount in Hindi/English (TTS)"]
+
+    CRED -- No --> HEUR["SecurityParsers.evaluateSmsHeuristics()"]
+    HEUR --> SUS{"Heuristic flags or<br/>collect/KYC cue?"}
+    SUS -- Yes --> BUS2["Queue CapturedSmsPreview in SmsCheckScreen"]
+    BUS2 --> SMSUI["User submits SMS in SmsCheckScreen"]
+    PASTE["User pastes SMS or taps preset"] --> SMSUI
+    SMSUI --> LOCAL["Local DLT Regex + 10-digit Spoof + Short URL + Urgency Flags"]
+    LOCAL --> GEM["GeminiSecurityService.analyzeSms()<br/>(Primary 25s -> Fallback 35s)"]
+    GEM --> MERGE["Combine AI isScam || local heuristicScore >= 0.70<br/>Log to risk_events"]
+    MERGE --> VERDICT["Show SCAM / SAFE Card + Confidence Bar + Flags<br/>Vibrate (if scam) + Speak Hindi/English Warning"]
+```
+
+### 3. Elderly Context Risk Scoring & Emergency Overlay Workflow
+
+```mermaid
+flowchart TD
+    TRIG["User checks UPI request in RiskShieldScreen<br/>(or triggers Viva Demo Scenario 03)"] --> CTX["DeviceContextHelper.captureSnapshot()"]
+    CTX --> CALL["Check Cellular / WhatsApp VoIP Call<br/>(TelephonyManager + AudioManager)"]
+    CTX --> REM["Check Installed Remote-Access Apps<br/>(AnyDesk, TeamViewer, QuickSupport, RustDesk)"]
+    TRIG --> VPA["VeriPayRepository.findScamVpa(payeeVpa)"]
+
+    CALL --> SCORE["SecurityParsers.computeContextRisk()<br/>Active Call: +45 | Remote App: +50<br/>COLLECT_REQUEST: +35 | Scam VPA: +40<br/>(Capped at 100)"]
+    REM --> SCORE
+    VPA --> SCORE
+
+    SCORE --> LOG["Log CONTEXT_RISK_* to Room (risk_events)"]
+    LOG --> LEVEL{"Final Risk Score"}
+    LEVEL -- "< 35 (LOW)" --> LOW["Show Safe Result Card + TTS"]
+    LEVEL -- "35 to 69 (MEDIUM)" --> MED["Show Caution Result Card + TTS"]
+    LEVEL -- ">= 70 (CRITICAL)" --> CRIT["Launch Full-Screen EmergencyRiskOverlay<br/>Pulsing Red Border + Vibration + Urgent Hindi/English TTS"]
+    CRIT --> ACT{"User Action"}
+    ACT -- "Speak Again" --> REPLAY["Replay Voice Warning"]
+    ACT -- "Block & Report" --> BLOCK["Upsert VPA in Room (scam_vpas) + Dismiss"]
+    ACT -- "Dismiss" --> CLOSE["Stop TTS + Close Overlay"]
+```
+
+### 4. Voice Shield Assistant Workflow
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Dialog as VoiceAssistantDialog
+    participant VAE as VoiceAlertEngine
+    participant VM as VeriPayViewModel
+    participant Local as Room + DeviceContextHelper
+    participant AI as GeminiSecurityService
+
+    User->>Dialog: Tap Mic (RECORD_AUDIO) / Quick Chip / Type Question
+    opt Voice Input
+        Dialog->>VAE: startListening(hi-IN or en-IN)
+        VAE-->>VM: Transcribed query
+    end
+    VM->>Local: Fetch last 5 bank_alerts + live DeviceContextSnapshot
+    Local-->>VM: Ledger summary + call/remote-app status
+    VM->>AI: answerVoiceQuery(query, ledgerSummary, deviceContext, language)
+    AI-->>VM: JSON (answerHindi, answerEnglish)
+    VM-->>Dialog: VoiceUiState.Answered (text + latency ms)
+    VM->>VAE: speak(localized answer)
 ```
 
 ## Tech Stack
@@ -161,8 +319,8 @@ Note: ML Kit, CameraX, Navigation Compose, Retrofit, Firebase Auth, and Firebase
 ### Clone and Open
 
 ```bash
-git clone [TO BE FILLED BY TEAM: REPOSITORY_URL]
-cd [TO BE FILLED BY TEAM: REPO_DIRECTORY]
+git clone <repository-url>
+cd VeriPay-AI
 ```
 
 Open the project root in Android Studio and wait for Gradle sync to finish.
@@ -313,22 +471,3 @@ The limitations below reflect the current implementation in code:
 - Add a UI setting for toggling auto-speak and clearing pre-seeded demo data for production use.
 - Expand automated unit and Compose UI test coverage across `VeriPayViewModel`, Room DAO, and screens.
 - Explore privacy-preserving, opt-in backend synchronization for community-reported scam VPAs.
-
-## Team and Supervisor
-
-- **Institution**: Pranveer Singh Institute of Technology (PSIT), Department of Computer Science and Engineering
-- **Team ID**: `25_CS4A_05`
-- **Supervisor**: [TO BE FILLED BY TEAM: SUPERVISOR NAME, DESIGNATION]
-- **Team Members**:
-  - [NAME (ROLL NO)]
-  - [NAME (ROLL NO)]
-  - [NAME (ROLL NO)]
-  - [NAME (ROLL NO)]
-
-## License
-
-[LICENSE TO BE CHOSEN]
-
-## Disclaimer
-
-VeriPay-AI is an academic project and an aid, not a replacement for verifying payments in your bank app.
