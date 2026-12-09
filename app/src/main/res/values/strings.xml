@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">VeriPay-AI</string>
+    <string name="notification_listener_label">VeriPay-AI Bank Alert Shield</string>
+    <string name="cd_app_shield_logo">VeriPay-AI security shield icon</string>
+    <string name="cd_language_toggle">Switch app language between Hindi and English</string>
+    <string name="cd_viva_demo">Open Viva Demo Simulator</string>
+    <string name="cd_voice_mic">Speak to VeriPay-AI voice shield</string>
+    <string name="cd_speak_again">Play spoken alert again</string>
+    <string name="cd_payment_screenshot">Selected payment screenshot preview</string>
+</resources>

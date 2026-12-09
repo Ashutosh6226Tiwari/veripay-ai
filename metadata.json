@@ -1,0 +1,6 @@
+{
+  "name": "VeriPay-AI",
+  "description": "Vernacular Hindi/English voice-first UPI and scam shield for small merchants and senior citizens, powered by on-device security checks and built-in Gemini AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
