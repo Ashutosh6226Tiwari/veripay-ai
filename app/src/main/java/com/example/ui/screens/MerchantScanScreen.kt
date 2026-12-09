@@ -8,10 +8,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -34,7 +33,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.GppBad
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Verified
@@ -72,6 +70,7 @@ import com.example.domain.ScreenshotUiState
 import com.example.ui.theme.JetBrainsMonoFamily
 import com.example.ui.theme.LocalVeriPayColors
 import java.io.File
+import java.util.Locale
 
 @Composable
 fun MerchantScanScreen(
@@ -86,9 +85,8 @@ fun MerchantScanScreen(
     val semantic = LocalVeriPayColors.current
     val isHindi = language == AppLanguage.HINDI
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
-    var cameraPermissionMessage by remember { mutableStateOf<String?>(null) }
+    var showCameraDenied by remember { mutableStateOf(false) }
 
-    // Play-policy compliant zero-permission Android Photo Picker
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
@@ -122,14 +120,10 @@ fun MerchantScanScreen(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
-            cameraPermissionMessage = null
+            showCameraDenied = false
             launchCameraCapture()
         } else {
-            cameraPermissionMessage = if (isHindi) {
-                "कैमरा अनुमति आवश्यक है। आप नीचे गैलरी से स्क्रीनशॉट चुन सकते हैं।"
-            } else {
-                "Camera permission is required to capture receipts. You can pick from gallery instead."
-            }
+            showCameraDenied = true
         }
     }
 
@@ -141,20 +135,20 @@ fun MerchantScanScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 640.dp),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = if (isHindi) "पेमेंट स्क्रीनशॉट सत्यापन" else "Merchant Screenshot Verifier",
+                        text = if (isHindi) "भुगतान स्क्रीनशॉट जांचें" else "Merchant Screenshot Verifier",
                         style = MaterialTheme.typography.headlineSmall
                     )
                     Text(
                         text = if (isHindi) {
-                            "ग्राहक के फोन की फोटो लें या स्क्रीनशॉट चुनें — VeriPay-AI असली बैंक UTR लेजर से मिलान करेगा।"
+                            "Gemini AI स्क्रीनशॉट से 12-अंक का UTR निकालकर आपके असली बैंक अलर्ट से मिलाता है।"
                         } else {
-                            "Snap a customer's payment screen or pick a screenshot to verify UTR & amount against your genuine bank alerts."
+                            "Gemini Vision extracts the 12-digit UTR & amount and cross-checks your verified bank ledger."
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -162,7 +156,7 @@ fun MerchantScanScreen(
                 }
             }
 
-            // Large 56dp+ Capture & Gallery Buttons
+            // Big 60dp Primary Camera + Gallery Pickers
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -184,17 +178,13 @@ fun MerchantScanScreen(
                             .weight(1f)
                             .height(60.dp)
                             .testTag("capture_camera_button"),
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(18.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.CameraAlt,
-                            contentDescription = null,
-                            modifier = Modifier.size(22.dp)
-                        )
+                        Icon(Icons.Filled.CameraAlt, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = if (isHindi) "फोटो लें" else "Take Photo",
+                            text = if (isHindi) "फ़ोटो खींचें" else "Take Photo",
                             style = MaterialTheme.typography.titleMedium
                         )
                     }
@@ -209,40 +199,39 @@ fun MerchantScanScreen(
                             .weight(1f)
                             .height(60.dp)
                             .testTag("pick_gallery_button"),
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(18.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = semantic.safe)
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.PhotoLibrary,
-                            contentDescription = null,
-                            modifier = Modifier.size(22.dp)
-                        )
+                        Icon(Icons.Filled.PhotoLibrary, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = if (isHindi) "गैलरी चुनें" else "Pick Image",
+                            text = if (isHindi) "गैलरी से चुनें" else "Pick Image",
                             style = MaterialTheme.typography.titleMedium
                         )
                     }
                 }
             }
 
-            if (cameraPermissionMessage != null) {
+            if (showCameraDenied) {
                 item {
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = semantic.cautionContainer)
                     ) {
                         Text(
-                            text = cameraPermissionMessage.orEmpty(),
-                            style = MaterialTheme.typography.bodySmall,
+                            text = if (isHindi) {
+                                "कैमरा अनुमति अस्वीकार की गई। आप गैलरी या नीचे के नमूना स्क्रीनशॉट से जांच कर सकते हैं।"
+                            } else {
+                                "Camera permission denied. You can still pick a screenshot from gallery or test the samples below."
+                            },
                             color = semantic.onCautionContainer,
-                            modifier = Modifier.padding(12.dp)
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(14.dp)
                         )
                     }
                 }
             }
 
-            // Quick-Test Bundled Sample Receipts (Genuine vs Fake)
+            // Built-in Quick-Test Sample Receipts (Genuine vs Fake)
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -254,7 +243,7 @@ fun MerchantScanScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = if (isHindi) "त्वरित सैंपल रसीद टेस्ट करें:" else "Quick-Test Sample UPI Receipts:",
+                            text = if (isHindi) "तुरंत परीक्षण (Bundled Sample Receipts)" else "Quick Test with Sample Receipts",
                             style = MaterialTheme.typography.titleSmall
                         )
                         Row(
@@ -262,45 +251,35 @@ fun MerchantScanScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             OutlinedButton(
-                                onClick = {
-                                    onTestSampleDrawable(R.drawable.img_genuine_upi_proof_1796814818807)
-                                },
+                                onClick = { onTestSampleDrawable(R.drawable.img_genuine_upi_proof_1796814818807) },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(50.dp)
+                                    .height(48.dp)
                                     .testTag("test_genuine_sample_button"),
-                                shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.2.dp, semantic.safe)
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.2.dp, semantic.safe),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = semantic.safe)
                             ) {
-                                Text(
-                                    text = if (isHindi) "असली ₹500" else "Genuine ₹500",
-                                    color = semantic.safe,
-                                    style = MaterialTheme.typography.labelLarge
-                                )
+                                Text(if (isHindi) "असली ₹500" else "Genuine ₹500")
                             }
                             OutlinedButton(
-                                onClick = {
-                                    onTestSampleDrawable(R.drawable.img_fake_upi_proof_1796814817495)
-                                },
+                                onClick = { onTestSampleDrawable(R.drawable.img_fake_upi_proof_1796814817495) },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(50.dp)
+                                    .height(48.dp)
                                     .testTag("test_fake_sample_button"),
-                                shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.2.dp, semantic.danger)
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.2.dp, semantic.danger),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = semantic.danger)
                             ) {
-                                Text(
-                                    text = if (isHindi) "नकली ₹500" else "Fake ₹500",
-                                    color = semantic.danger,
-                                    style = MaterialTheme.typography.labelLarge
-                                )
+                                Text(if (isHindi) "नकली ₹500" else "Fake ₹500")
                             }
                         }
                     }
                 }
             }
 
-            // Verdict Banner (Full-Impact Green / Red Card)
+            // Verdict Area
             item {
                 when (uiState) {
                     ScreenshotUiState.Idle -> {
@@ -313,7 +292,7 @@ fun MerchantScanScreen(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(24.dp),
+                                    .padding(20.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
@@ -321,17 +300,17 @@ fun MerchantScanScreen(
                                     imageVector = Icons.Filled.Verified,
                                     contentDescription = null,
                                     tint = semantic.safe,
-                                    modifier = Modifier.size(44.dp)
+                                    modifier = Modifier.size(38.dp)
                                 )
                                 Text(
-                                    text = if (isHindi) "स्क्रीनशॉट जांचने के लिए तैयार" else "Ready to Verify Payment Proof",
+                                    text = if (isHindi) "कोई भी UPI स्क्रीनशॉट चुनें" else "Ready to Verify Any UPI Proof",
                                     style = MaterialTheme.typography.titleMedium
                                 )
                                 Text(
                                     text = if (isHindi) {
-                                        "ऊपर फोटो लें, गैलरी चुनें, या सैंपल रसीद पर टैप करें।"
+                                        "हम ग्राहक के स्क्रीनशॉट का UTR नंबर आपके बैंक अलर्ट डेटाबेस से मिलाते हैं और हिंदी में जवाब बोलते हैं।"
                                     } else {
-                                        "Capture a customer's payment screen, pick an image, or tap a sample proof above."
+                                        "Supports GPay, PhonePe, Paytm & BHIM layouts with instant spoken Hindi/English verdict."
                                     },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -355,7 +334,7 @@ fun MerchantScanScreen(
                                     modifier = Modifier.size(28.dp),
                                     strokeWidth = 3.dp
                                 )
-                                Spacer(modifier = Modifier.width(14.dp))
+                                Spacer(modifier = Modifier.width(16.dp))
                                 Text(
                                     text = uiState.label,
                                     style = MaterialTheme.typography.titleMedium,
@@ -367,10 +346,7 @@ fun MerchantScanScreen(
                     is ScreenshotUiState.Result -> {
                         AnimatedVisibility(
                             visible = true,
-                            enter = fadeIn() + scaleIn(
-                                initialScale = 0.94f,
-                                animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
-                            )
+                            enter = fadeIn(spring()) + expandVertically(spring())
                         ) {
                             ScreenshotVerdictCard(
                                 result = uiState,
@@ -384,45 +360,34 @@ fun MerchantScanScreen(
                     is ScreenshotUiState.Error -> {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(20.dp),
-                            colors = CardDefaults.cardColors(containerColor = semantic.dangerContainer),
-                            border = BorderStroke(1.5.dp, semantic.danger)
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(containerColor = semantic.dangerContainer)
                         ) {
-                            Row(
-                                modifier = Modifier.padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Error,
-                                    contentDescription = null,
-                                    tint = semantic.danger
-                                )
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Text(
-                                    text = uiState.message,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = semantic.onDangerContainer
-                                )
-                            }
+                            Text(
+                                text = uiState.message,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = semantic.onDangerContainer,
+                                modifier = Modifier.padding(16.dp)
+                            )
                         }
                     }
                 }
             }
 
-            // Selected Screenshot Preview
+            // Preview of Selected Screenshot
             if (selectedBitmap != null) {
                 item {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                     ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
+                        Column(modifier = Modifier.padding(14.dp)) {
                             Text(
-                                text = if (isHindi) "जांचा गया स्क्रीनशॉट:" else "Scanned Payment Screenshot:",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(bottom = 8.dp)
+                                text = if (isHindi) "जांचा गया स्क्रीनशॉट" else "Scanned Screenshot Preview",
+                                style = MaterialTheme.typography.titleSmall,
+                                modifier = Modifier.padding(bottom = 10.dp)
                             )
                             Image(
                                 bitmap = selectedBitmap.asImageBitmap(),
@@ -450,24 +415,24 @@ private fun ScreenshotVerdictCard(
     onSpeakAgain: () -> Unit
 ) {
     val semantic = LocalVeriPayColors.current
-    val bannerBg = if (result.verified) semantic.safe else semantic.danger
-    val surfaceBg = if (result.verified) semantic.safeContainer else semantic.dangerContainer
-    val onSurfaceFg = if (result.verified) semantic.onSafeContainer else semantic.onDangerContainer
+    val bannerColor = if (result.verified) semantic.safe else semantic.danger
+    val containerColor = if (result.verified) semantic.safeContainer else semantic.dangerContainer
+    val onContainer = if (result.verified) semantic.onSafeContainer else semantic.onDangerContainer
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("screenshot_verdict_card"),
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = surfaceBg),
-        border = BorderStroke(2.5.dp, bannerBg)
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+        border = BorderStroke(2.dp, bannerColor)
     ) {
         Column {
-            // Bold Status Header
+            // Bold Status Banner Header
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(bannerBg)
+                    .background(bannerColor)
                     .padding(horizontal = 18.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -481,15 +446,15 @@ private fun ScreenshotVerdictCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = if (result.verified) {
-                            if (isHindi) "भुगतान सत्यापित ✓" else "PAYMENT VERIFIED ✓"
+                            if (isHindi) "भुगतान सत्यापित (VERIFIED)" else "PAYMENT VERIFIED"
                         } else {
-                            if (isHindi) "नकली / असत्यापित भुगतान!" else "FAKE / UNVERIFIED PAYMENT!"
+                            if (isHindi) "सावधान! नकली / असत्यापित" else "FAKE / UNVERIFIED PAYMENT"
                         },
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
                         color = Color.White
                     )
                     Text(
-                        text = "Gemini Vision + Local UTR Ledger · ${result.latencyMs} ms",
+                        text = "Gemini Vision + Local Ledger · ${result.latencyMs} ms",
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
                         color = Color.White.copy(alpha = 0.9f)
                     )
@@ -502,41 +467,43 @@ private fun ScreenshotVerdictCard(
             ) {
                 Text(
                     text = if (isHindi) result.reasonHindi else result.reasonEnglish,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = onSurfaceFg
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = onContainer
                 )
 
-                // Key Extracted Fields
+                // Extracted Fields Grid
                 Surface(
-                    modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
                 ) {
                     Column(
-                        modifier = Modifier.padding(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        ExtractedDetailRow(
-                            label = if (isHindi) "निकाला गया UTR नंबर" else "Extracted UTR",
-                            value = result.extractedUtr ?: "Not Found",
-                            isMono = true
+                        VerdictDetailRow(
+                            label = if (isHindi) "निकाला गया UTR" else "Extracted UTR",
+                            value = result.extractedUtr ?: (if (isHindi) "नहीं मिला" else "Not found"),
+                            mono = true
                         )
-                        ExtractedDetailRow(
+                        VerdictDetailRow(
                             label = if (isHindi) "राशि (Amount)" else "Amount",
-                            value = result.extractedAmount?.let { "₹${String.format("%.2f", it)}" } ?: "Not Found",
-                            isMono = true
+                            value = result.extractedAmount?.let { "₹${String.format(Locale.US, "%.2f", it)}" }
+                                ?: (if (isHindi) "नहीं मिली" else "Not found"),
+                            mono = true
                         )
                         if (!result.payerName.isNullOrBlank()) {
-                            ExtractedDetailRow(
-                                label = if (isHindi) "नाम / व्यापारी" else "Party Name",
-                                value = result.payerName,
-                                isMono = false
+                            VerdictDetailRow(
+                                label = if (isHindi) "नाम / ऐप" else "Party / App",
+                                value = listOfNotNull(result.payerName, result.paymentApp).joinToString(" · "),
+                                mono = false
                             )
                         }
-                        ExtractedDetailRow(
-                            label = if (isHindi) "बैंक अलर्ट मिलान" else "Bank Ledger Match",
-                            value = result.matchedBankSender ?: if (isHindi) "कोई मिलान नहीं" else "NOT IN LEDGER",
-                            isMono = true
+                        VerdictDetailRow(
+                            label = if (isHindi) "बैंक लेजर मिलान" else "Bank Ledger Match",
+                            value = result.matchedBankSender ?: (if (isHindi) "बैंक अलर्ट में नहीं मिला" else "NOT IN BANK LEDGER"),
+                            mono = true
                         )
                     }
                 }
@@ -544,15 +511,15 @@ private fun ScreenshotVerdictCard(
                 if (result.tamperingFlags.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = if (isHindi) "संदिग्ध छेड़छाड़ संकेत:" else "Visual Tampering Cues:",
+                            text = if (isHindi) "छेड़छाड़ के संकेत:" else "Visual Tampering Cues:",
                             style = MaterialTheme.typography.labelLarge,
-                            color = semantic.danger
+                            color = onContainer
                         )
                         result.tamperingFlags.forEach { flag ->
                             Text(
                                 text = "• $flag",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = onSurfaceFg
+                                color = onContainer
                             )
                         }
                     }
@@ -565,7 +532,7 @@ private fun ScreenshotVerdictCard(
                         .height(54.dp)
                         .testTag("screenshot_speak_again_button"),
                     shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = bannerBg)
+                    colors = ButtonDefaults.buttonColors(containerColor = bannerColor)
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.VolumeUp,
@@ -583,10 +550,10 @@ private fun ScreenshotVerdictCard(
 }
 
 @Composable
-private fun ExtractedDetailRow(
+private fun VerdictDetailRow(
     label: String,
     value: String,
-    isMono: Boolean
+    mono: Boolean
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -600,15 +567,14 @@ private fun ExtractedDetailRow(
         )
         Text(
             text = value,
-            style = if (isMono) {
+            style = if (mono) {
                 MaterialTheme.typography.titleSmall.copy(
                     fontFamily = JetBrainsMonoFamily,
                     fontWeight = FontWeight.Bold
                 )
             } else {
                 MaterialTheme.typography.titleSmall
-            },
-            color = MaterialTheme.colorScheme.onSurface
+            }
         )
     }
 }

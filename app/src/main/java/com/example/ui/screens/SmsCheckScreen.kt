@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -22,11 +21,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.GppBad
-import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -44,13 +42,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.domain.AppLanguage
 import com.example.domain.CapturedSmsPreview
 import com.example.domain.SmsUiState
 import com.example.ui.theme.JetBrainsMonoFamily
 import com.example.ui.theme.LocalVeriPayColors
+import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -67,6 +68,24 @@ fun SmsCheckScreen(
     val semantic = LocalVeriPayColors.current
     val isHindi = language == AppLanguage.HINDI
 
+    val presets = listOf(
+        Triple(
+            if (isHindi) "फर्जी SBI KYC SMS" else "Fake SBI KYC SMS",
+            "+919876543210",
+            "Dear user your SBI KYC expired today. Account will be blocked in 2 hrs. Click bit.ly/sbi-kyc-now to update PAN."
+        ),
+        Triple(
+            if (isHindi) "बिजली कटौती ठगी" else "Electricity Scam",
+            "9820112233",
+            "Urgent! Your electricity power will be disconnected tonight at 9:30 PM due to unpaid bill. Call officer 9820112233 immediately."
+        ),
+        Triple(
+            if (isHindi) "असली SBI अलर्ट" else "Genuine SBI Alert",
+            "VM-SBIUPI",
+            "Rs. 500.00 credited to a/c XX1234 via UPI Ref No 412345678901 -SBI"
+        )
+    )
+
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter
@@ -75,20 +94,20 @@ fun SmsCheckScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 640.dp),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = if (isHindi) "संदिग्ध SMS और लिंक जांच" else "SMS Scam & DLT Analyzer",
+                        text = if (isHindi) "SMS धोखाधड़ी जांच (DLT + Gemini AI)" else "Phishing SMS Analyzer",
                         style = MaterialTheme.typography.headlineSmall
                     )
                     Text(
                         text = if (isHindi) {
-                            "फर्जी बैंक KYC, बिजली कटौती या इनाम वाले संदेश पेस्ट करें — AI और DLT नियम तुरंत जांचेंगे।"
+                            "संदिग्ध बैंक या KYC मैसेज यहाँ पेस्ट करें। हम भारतीय DLT सेंडर आईडी और फिशिंग लिंक जांचते हैं।"
                         } else {
-                            "Paste any suspicious bank SMS or pick a captured notification to validate TRAI DLT headers and detect smishing."
+                            "Paste any suspicious bank, KYC, or refund SMS. Checks Indian DLT sender format + Gemini scam NLP."
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -96,59 +115,34 @@ fun SmsCheckScreen(
                 }
             }
 
-            // Quick-Load Sample & Captured Notifications
+            // Quick-Fill Sample & Captured SMS Chips
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = if (isHindi) "सैंपल या हालिया संदेश चुनें:" else "Quick-Load Sample or Captured SMS:",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        text = if (isHindi) "एक टैप में नमूना भरें:" else "Quick-fill sample SMS:",
+                        style = MaterialTheme.typography.labelLarge
                     )
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        AssistChip(
-                            onClick = {
-                                onInputsChanged(
-                                    "+919876543210",
-                                    "Dear user your SBI KYC expired today. Your account will be suspended. Click bit.ly/sbi-kyc-now to update."
-                                )
-                            },
-                            label = { Text(if (isHindi) "नकली SBI KYC SMS" else "Fake SBI KYC SMS") },
-                            modifier = Modifier.testTag("preset_fake_kyc_sms")
-                        )
-                        AssistChip(
-                            onClick = {
-                                onInputsChanged(
-                                    "9811223344",
-                                    "URGENT: Your electricity power will be disconnected tonight at 9:30 PM due to unpaid bill. Call officer & pay Rs 10 via tinyurl.com/elec-pay"
-                                )
-                            },
-                            label = { Text(if (isHindi) "बिजली बिल धोखाधड़ी" else "Electricity Scam") },
-                            modifier = Modifier.testTag("preset_electricity_sms")
-                        )
-                        AssistChip(
-                            onClick = {
-                                onInputsChanged(
-                                    "VM-SBIUPI",
-                                    "Rs. 500.00 credited to a/c XX1234 via UPI Ref No 412345678901 on 09-Dec-26 -SBI"
-                                )
-                            },
-                            label = { Text(if (isHindi) "असली SBI अलर्ट" else "Genuine SBI Alert") },
-                            modifier = Modifier.testTag("preset_genuine_sms")
-                        )
+                        presets.forEach { (label, sender, text) ->
+                            AssistChip(
+                                onClick = { onInputsChanged(sender, text) },
+                                label = { Text(label) }
+                            )
+                        }
                         capturedSmsList.take(3).forEach { captured ->
                             AssistChip(
                                 onClick = { onInputsChanged(captured.sender, captured.text) },
-                                label = { Text("Live: ${captured.sender.take(14)}") }
+                                label = { Text("Live: ${captured.sender}") }
                             )
                         }
                     }
                 }
             }
 
-            // Sender & Message Inputs
+            // Sender + Message Inputs
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -167,7 +161,7 @@ fun SmsCheckScreen(
                                 .fillMaxWidth()
                                 .testTag("sms_sender_input"),
                             label = {
-                                Text(if (isHindi) "भेजने वाले का नंबर / ID (जैसे VM-SBIUPI)" else "Sender ID / Phone (e.g. VM-SBIUPI or +91...)")
+                                Text(if (isHindi) "सेंडर ID या नंबर (जैसे VM-SBIUPI या +91...)" else "Sender ID or Number (e.g. VM-SBIUPI or +91...)")
                             },
                             singleLine = true,
                             shape = RoundedCornerShape(14.dp)
@@ -195,11 +189,7 @@ fun SmsCheckScreen(
                                 .testTag("analyze_sms_button"),
                             shape = RoundedCornerShape(16.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Security,
-                                contentDescription = null,
-                                modifier = Modifier.size(22.dp)
-                            )
+                            Icon(Icons.Filled.Search, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = if (isHindi) "AI से SMS जांचें" else "Analyze SMS with Gemini AI",
@@ -224,53 +214,34 @@ fun SmsCheckScreen(
                                 modifier = Modifier.padding(18.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(24.dp),
-                                    strokeWidth = 3.dp
-                                )
+                                CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.5.dp)
                                 Spacer(modifier = Modifier.width(14.dp))
                                 Text(
-                                    text = if (isHindi) "DLT हेडर और Gemini AI से जांच जारी है..."
-                                    else "Validating DLT header & running Gemini smishing check...",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    text = if (isHindi) "DLT और Gemini AI से SMS जांचा जा रहा है..." else "Checking Indian DLT rules & Gemini scam signals...",
+                                    style = MaterialTheme.typography.titleSmall
                                 )
                             }
                         }
                     }
                     is SmsUiState.Result -> {
-                        AnimatedVisibility(visible = true) {
-                            SmsVerdictCard(
-                                result = uiState,
-                                isHindi = isHindi,
-                                onSpeakAgain = {
-                                    onSpeakText(if (isHindi) uiState.hindiWarning else uiState.englishWarning)
-                                }
-                            )
-                        }
+                        SmsVerdictCard(
+                            result = uiState,
+                            isHindi = isHindi,
+                            onSpeakAgain = {
+                                onSpeakText(if (isHindi) uiState.hindiWarning else uiState.englishWarning)
+                            }
+                        )
                     }
                     is SmsUiState.Error -> {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(18.dp),
                             colors = CardDefaults.cardColors(containerColor = semantic.dangerContainer)
                         ) {
-                            Row(
-                                modifier = Modifier.padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Error,
-                                    contentDescription = null,
-                                    tint = semantic.danger
-                                )
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Text(
-                                    text = uiState.message,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = semantic.onDangerContainer
-                                )
-                            }
+                            Text(
+                                text = uiState.message,
+                                color = semantic.onDangerContainer,
+                                modifier = Modifier.padding(16.dp)
+                            )
                         }
                     }
                 }
@@ -291,7 +262,7 @@ private fun SmsVerdictCard(
     val accent = if (result.isScam) semantic.danger else semantic.safe
     val bg = if (result.isScam) semantic.dangerContainer else semantic.safeContainer
     val onBg = if (result.isScam) semantic.onDangerContainer else semantic.onSafeContainer
-    val confidencePct = (result.confidence * 100).toInt().coerceIn(0, 100)
+    val confidencePercent = (result.confidence * 100).toInt().coerceIn(0, 100)
 
     Card(
         modifier = Modifier
@@ -306,28 +277,28 @@ private fun SmsVerdictCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(accent)
-                    .padding(16.dp),
+                    .padding(horizontal = 18.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = if (result.isScam) Icons.Filled.GppBad else Icons.Filled.CheckCircle,
+                    imageVector = if (result.isScam) Icons.Filled.GppBad else Icons.Filled.VerifiedUser,
                     contentDescription = null,
                     tint = Color.White,
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier.size(30.dp)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = if (result.isScam) {
-                            if (isHindi) "धोखाधड़ी / फर्जी SMS!" else "SCAM / PHISHING SMS DETECTED!"
+                            if (isHindi) "धोखाधड़ी संदेश (SCAM SMS)" else "PHISHING / SCAM SMS"
                         } else {
-                            if (isHindi) "सुरक्षित संदेश ✓" else "LOOKS SAFE / GENUINE ✓"
+                            if (isHindi) "सुरक्षित संदेश (SAFE SMS)" else "GENUINE / SAFE SMS"
                         },
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                         color = Color.White
                     )
                     Text(
-                        text = "Confidence: $confidencePct% · ${result.latencyMs} ms",
+                        text = "Confidence $confidencePercent% · ${result.latencyMs} ms",
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
                         color = Color.White.copy(alpha = 0.9f)
                     )
@@ -340,25 +311,24 @@ private fun SmsVerdictCard(
             ) {
                 Text(
                     text = if (isHindi) result.hindiWarning else result.englishWarning,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = onBg
                 )
 
-                // Confidence bar
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = if (isHindi) "DLT सेंडर जांच (${result.senderId})" else "DLT Sender Check (${result.senderId})",
+                            text = if (isHindi) "जोखिम विश्वास (Confidence)" else "Detection Confidence",
                             style = MaterialTheme.typography.labelMedium,
                             color = onBg
                         )
                         Text(
-                            text = if (result.isDltValid) "VALID DLT" else "NON-DLT",
+                            text = "${if (result.isDltValid) "VALID DLT" else "NON-DLT"} · ${result.senderId}",
                             style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
-                            color = if (result.isDltValid) semantic.safe else semantic.danger
+                            color = onBg
                         )
                     }
                     LinearProgressIndicator(
@@ -367,15 +337,14 @@ private fun SmsVerdictCard(
                             .fillMaxWidth()
                             .height(8.dp),
                         color = accent,
-                        trackColor = Color.White.copy(alpha = 0.5f)
+                        trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)
                     )
                 }
 
                 if (result.extractedUtr != null || result.extractedAmount != null) {
                     Surface(
-                        modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
                     ) {
                         Row(
                             modifier = Modifier
@@ -385,13 +354,13 @@ private fun SmsVerdictCard(
                         ) {
                             result.extractedAmount?.let {
                                 Text(
-                                    text = "₹${String.format("%.2f", it)}",
+                                    text = "₹${String.format(Locale.US, "%.2f", it)}",
                                     style = MaterialTheme.typography.titleSmall.copy(fontFamily = JetBrainsMonoFamily)
                                 )
                             }
                             result.extractedUtr?.let {
                                 Text(
-                                    text = "UTR: $it",
+                                    text = "UTR $it",
                                     style = MaterialTheme.typography.titleSmall.copy(fontFamily = JetBrainsMonoFamily)
                                 )
                             }
@@ -402,7 +371,7 @@ private fun SmsVerdictCard(
                 if (result.flags.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            text = if (isHindi) "पकड़े गए खतरे के संकेत:" else "Detected Risk Flags:",
+                            text = if (isHindi) "पहचाने गए जोखिम संकेत:" else "Detected Risk Flags:",
                             style = MaterialTheme.typography.labelLarge,
                             color = onBg
                         )
@@ -436,13 +405,10 @@ private fun SmsVerdictCard(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.VolumeUp,
-                        contentDescription = null
+                        contentDescription = stringResource(R.string.cd_speak_again)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = if (isHindi) "चेतावनी फिर से सुनें" else "Speak Warning Again",
-                        style = MaterialTheme.typography.titleMedium
-                    )
+                    Text(if (isHindi) "चेतावनी फिर से सुनें" else "Speak Warning Again")
                 }
             }
         }

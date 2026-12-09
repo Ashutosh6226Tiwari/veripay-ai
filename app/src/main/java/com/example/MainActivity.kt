@@ -5,9 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -23,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PhonelinkLock
 import androidx.compose.material.icons.filled.Science
@@ -83,6 +83,7 @@ import com.example.ui.screens.RiskShieldScreen
 import com.example.ui.screens.SmsCheckScreen
 import com.example.ui.screens.VivaDemoScreen
 import com.example.ui.theme.LocalVeriPayColors
+import com.example.ui.theme.PlusJakartaSansFamily
 import com.example.ui.theme.VeriPayTheme
 
 class MainActivity : ComponentActivity() {
@@ -143,7 +144,6 @@ private fun VeriPayAppShell(viewModel: VeriPayViewModel) {
     val snackbarHostState = remember { SnackbarHostState() }
     var showVoiceDialog by remember { mutableStateOf(false) }
 
-    // Refresh OS context & Notification Access status whenever user returns from Settings
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -163,7 +163,6 @@ private fun VeriPayAppShell(viewModel: VeriPayViewModel) {
         }
     }
 
-    // BackHandler returns cleanly to Home from any secondary destination
     BackHandler(enabled = destination != MainDestination.HOME) {
         viewModel.navigateHome()
     }
@@ -236,31 +235,44 @@ private fun VeriPayAppShell(viewModel: VeriPayViewModel) {
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
                                 text = "VERIPAY-AI",
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
-                                color = MaterialTheme.colorScheme.primary
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontFamily = PlusJakartaSansFamily,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
                             )
                         }
                     },
                     actions = {
                         // Global Hindi / English Toggle Pill
                         Surface(
-                            onClick = { viewModel.toggleLanguage() },
                             shape = RoundedCornerShape(50),
                             color = MaterialTheme.colorScheme.primaryContainer,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
                             modifier = Modifier
                                 .padding(end = 6.dp)
+                                .clip(RoundedCornerShape(50))
+                                .clickable { viewModel.toggleLanguage() }
                                 .testTag("language_toggle_button")
                         ) {
-                            Text(
-                                text = if (isHindi) "हिंदी | EN" else "EN | हिंदी",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Language,
+                                    contentDescription = stringResource(R.string.cd_language_toggle),
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(5.dp))
+                                Text(
+                                    text = if (isHindi) "हिंदी | EN" else "EN | हिंदी",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            }
                         }
 
-                        // Viva Demo Mode AppBar Action
+                        // Viva Demo Mode Icon Button
                         IconButton(
                             onClick = {
                                 if (destination == MainDestination.VIVA_DEMO) {
@@ -269,9 +281,7 @@ private fun VeriPayAppShell(viewModel: VeriPayViewModel) {
                                     viewModel.navigateTo(MainDestination.VIVA_DEMO)
                                 }
                             },
-                            modifier = Modifier
-                                .size(48.dp)
-                                .testTag("viva_demo_topbar_button")
+                            modifier = Modifier.testTag("viva_demo_topbar_button")
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Science,
@@ -288,21 +298,20 @@ private fun VeriPayAppShell(viewModel: VeriPayViewModel) {
             },
             bottomBar = {
                 if (!useNavRail) {
-                    NavigationBar {
+                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                         navItems.forEach { item ->
                             val selected = destination == item.destination
+                            val label = if (isHindi) item.labelHi else item.labelEn
                             NavigationBarItem(
                                 selected = selected,
                                 onClick = { viewModel.navigateTo(item.destination) },
                                 icon = {
                                     Icon(
                                         imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
-                                        contentDescription = if (isHindi) item.labelHi else item.labelEn
+                                        contentDescription = label
                                     )
                                 },
-                                label = {
-                                    Text(text = if (isHindi) item.labelHi else item.labelEn)
-                                },
+                                label = { Text(label) },
                                 modifier = Modifier.testTag(item.testTag)
                             )
                         }
@@ -312,8 +321,6 @@ private fun VeriPayAppShell(viewModel: VeriPayViewModel) {
             floatingActionButton = {
                 ExtendedFloatingActionButton(
                     onClick = { showVoiceDialog = true },
-                    containerColor = semantic.safe,
-                    contentColor = Color.White,
                     icon = {
                         Icon(
                             imageVector = Icons.Filled.Mic,
@@ -326,6 +333,8 @@ private fun VeriPayAppShell(viewModel: VeriPayViewModel) {
                             style = MaterialTheme.typography.labelLarge
                         )
                     },
+                    containerColor = semantic.safe,
+                    contentColor = Color.White,
                     modifier = Modifier.testTag("voice_shield_fab")
                 )
             }
@@ -343,16 +352,17 @@ private fun VeriPayAppShell(viewModel: VeriPayViewModel) {
                         Spacer(modifier = Modifier.weight(0.2f))
                         navItems.forEach { item ->
                             val selected = destination == item.destination
+                            val label = if (isHindi) item.labelHi else item.labelEn
                             NavigationRailItem(
                                 selected = selected,
                                 onClick = { viewModel.navigateTo(item.destination) },
                                 icon = {
                                     Icon(
                                         imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
-                                        contentDescription = if (isHindi) item.labelHi else item.labelEn
+                                        contentDescription = label
                                     )
                                 },
-                                label = { Text(if (isHindi) item.labelHi else item.labelEn) },
+                                label = { Text(label) },
                                 modifier = Modifier.testTag(item.testTag)
                             )
                         }
@@ -419,7 +429,6 @@ private fun VeriPayAppShell(viewModel: VeriPayViewModel) {
         }
     }
 
-    // Voice Shield Assistant Modal
     if (showVoiceDialog) {
         VoiceAssistantDialog(
             voiceState = voiceState,
@@ -434,7 +443,6 @@ private fun VeriPayAppShell(viewModel: VeriPayViewModel) {
         )
     }
 
-    // Full-Screen Pulsing Emergency Risk Alert Overlay
     emergencyAlert?.let { alert ->
         EmergencyRiskOverlay(
             alert = alert,

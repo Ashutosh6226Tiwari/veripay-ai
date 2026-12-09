@@ -21,7 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.DocumentScanner
-import androidx.compose.material.icons.filled.PhoneInTalk
+import androidx.compose.material.icons.filled.PhonelinkLock
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.SmsFailed
@@ -63,13 +63,8 @@ fun VivaDemoScreen(
     val semantic = LocalVeriPayColors.current
     val isHindi = language == AppLanguage.HINDI
 
-    val blockedThreatsCount = riskEvents.count { it.riskLevel.equals("CRITICAL", ignoreCase = true) }
-    val avgLatencyMs = if (demoMetrics.isNotEmpty()) {
-        demoMetrics.map { it.latencyMs }.average().toLong()
-    } else {
-        riskEvents.mapNotNull { if (it.latencyMs > 0) it.latencyMs else null }
-            .takeIf { it.isNotEmpty() }?.average()?.toLong() ?: 0L
-    }
+    val avgLatencyMs = rememberAvgLatency(demoMetrics, riskEvents)
+    val threatsCaught = riskEvents.count { it.riskLevel == "CRITICAL" || it.riskLevel == "MEDIUM" }
 
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -79,7 +74,7 @@ fun VivaDemoScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 640.dp),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {
@@ -102,21 +97,22 @@ fun VivaDemoScreen(
                             Icon(
                                 imageVector = Icons.Filled.Science,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimary
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(26.dp)
                             )
                         }
                         Spacer(modifier = Modifier.width(14.dp))
                         Column {
                             Text(
-                                text = if (isHindi) "वाइवा डेमो सिम्युलेटर (4 लाइव टेस्ट)" else "Viva Demo Simulator",
+                                text = if (isHindi) "विवा डेमो सिम्युलेटर (4 Live Scenarios)" else "Viva Demo Simulator",
                                 style = MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Text(
                                 text = if (isHindi) {
-                                    "बिना असली बैंक ट्रांसफर के सभी 4 हमलों व सुरक्षा अलर्ट का 1-टैप लाइव प्रदर्शन करें।"
+                                    "लाइव बैंक ट्रांसफर के बिना चारों असली सुरक्षा परिदृश्य 1 टैप में दिखाएं।"
                                 } else {
-                                    "1-tap evaluation triggers demonstrating all 4 attack & protection scenarios with live latency metrics."
+                                    "Demonstrate all 4 attack & verification scenarios reliably in 1 tap with live millisecond latency."
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
@@ -129,16 +125,16 @@ fun VivaDemoScreen(
             // Button 1: Simulate Genuine Merchant Credit
             item {
                 DemoScenarioCard(
-                    stepNumber = "01",
-                    title = if (isHindi) "असली ₹500 बैंक अलर्ट सिमुलेट करें" else "Simulate Genuine Merchant Credit",
+                    number = "01",
+                    title = if (isHindi) "असली दुकानदार क्रेडिट (₹500)" else "Simulate Genuine Merchant Credit",
                     description = if (isHindi) {
-                        "VM-SBIUPI से ₹500 (UTR 412345678901) लेजर में जोड़ता है और हिंदी में बोलता है।"
+                        "VM-SBIUPI से ₹500 (UTR 412345678901) लेजर में दर्ज करें और हिंदी आवाज़ में घोषणा सुनें।"
                     } else {
-                        "Ingests VM-SBIUPI ₹500 alert (UTR 412345678901) into Room ledger & speaks Hindi confirmation."
+                        "Ingests VM-SBIUPI alert for ₹500 (UTR 412345678901) into local ledger & speaks Hindi credit confirmation."
                     },
                     icon = Icons.Filled.AccountBalanceWallet,
-                    accentColor = semantic.safe,
-                    testTag = "viva_demo_genuine_credit_btn",
+                    accent = semantic.safe,
+                    testTag = "demo_btn_genuine_credit",
                     onTrigger = onSimulateGenuineCredit
                 )
             }
@@ -146,16 +142,16 @@ fun VivaDemoScreen(
             // Button 2: Simulate Fake Screenshot Attack
             item {
                 DemoScenarioCard(
-                    stepNumber = "02",
-                    title = if (isHindi) "नकली स्क्रीनशॉट हमले का टेस्ट" else "Simulate Fake Screenshot Attack",
+                    number = "02",
+                    title = if (isHindi) "नकली स्क्रीनशॉट हमला (Fake UTR)" else "Simulate Fake Screenshot Attack",
                     description = if (isHindi) {
-                        "नकली रसीद (UTR 432198765999) पर Gemini Vision OCR चलाता है और लाल धोखाधड़ी अलार्म बजाता है।"
+                        "गलत UTR (432198765999) वाला नकली भुगतान स्क्रीनशॉट Gemini AI से जांचकर लाल अलार्म बजाएं।"
                     } else {
-                        "Loads bundled fake payment receipt (UTR 432198765999), runs Gemini OCR + UTR mismatch alarm."
+                        "Loads bundled doctored ₹500 screenshot with fake UTR, runs Gemini Vision check & fires red fraud alert."
                     },
                     icon = Icons.Filled.DocumentScanner,
-                    accentColor = semantic.danger,
-                    testTag = "viva_demo_fake_screenshot_btn",
+                    accent = semantic.danger,
+                    testTag = "demo_btn_fake_screenshot",
                     onTrigger = onSimulateFakeScreenshot
                 )
             }
@@ -163,16 +159,16 @@ fun VivaDemoScreen(
             // Button 3: Simulate Active Call + UPI Collect Scam
             item {
                 DemoScenarioCard(
-                    stepNumber = "03",
-                    title = if (isHindi) "सक्रिय कॉल + AnyDesk + Collect स्कैम" else "Simulate Active Call + UPI Collect Scam",
+                    number = "03",
+                    title = if (isHindi) "कॉल + AnyDesk + UPI Collect ठगी" else "Simulate Active Call + UPI Collect Scam",
                     description = if (isHindi) {
-                        "कॉल + AnyDesk + ₹4999 refund@okaxis Collect पर फुल-स्क्रीन लाल चेतावनी और वाइब्रेशन चलाता है।"
+                        "कॉल (+45) + AnyDesk (+50) + Collect (+35) + Scam VPA (+40) के साथ फुल-स्क्रीन लाल चेतावनी खोलें।"
                     } else {
-                        "Triggers Context Risk Engine (Call + AnyDesk + Collect ₹4999 to refund@okaxis) → Full-screen red alert."
+                        "Triggers Context Risk Engine (Score 100/100 CRITICAL) and launches full-screen pulsing emergency overlay + Hindi TTS."
                     },
-                    icon = Icons.Filled.PhoneInTalk,
-                    accentColor = semantic.danger,
-                    testTag = "viva_demo_call_collect_btn",
+                    icon = Icons.Filled.PhonelinkLock,
+                    accent = semantic.danger,
+                    testTag = "demo_btn_call_collect_scam",
                     onTrigger = onSimulateCallCollectScam
                 )
             }
@@ -180,16 +176,16 @@ fun VivaDemoScreen(
             // Button 4: Simulate Phishing KYC SMS
             item {
                 DemoScenarioCard(
-                    stepNumber = "04",
-                    title = if (isHindi) "फर्जी SBI KYC फिशिंग SMS टेस्ट" else "Simulate Phishing KYC SMS",
+                    number = "04",
+                    title = if (isHindi) "फर्जी SBI KYC फिशिंग SMS" else "Simulate Phishing KYC SMS",
                     description = if (isHindi) {
-                        "+919876543210 से आए फर्जी KYC लिंक की DLT व Gemini AI जांच और हिंदी चेतावनी।"
+                        "व्यक्तिगत नंबर (+919876543210) और bit.ly लिंक वाले नकली KYC मैसेज को Gemini AI से पकड़ें।"
                     } else {
-                        "Tests spoofed 10-digit +919876543210 SBI KYC link against DLT rules & Gemini smishing NLP."
+                        "Analyzes a spoofed 10-digit sender KYC expiry SMS with shortened URL via Indian DLT rules + Gemini AI."
                     },
                     icon = Icons.Filled.SmsFailed,
-                    accentColor = semantic.caution,
-                    testTag = "viva_demo_phishing_sms_btn",
+                    accent = semantic.caution,
+                    testTag = "demo_btn_phishing_sms",
                     onTrigger = onSimulatePhishingSms
                 )
             }
@@ -200,12 +196,12 @@ fun VivaDemoScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("viva_metrics_footer"),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
+                    border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.outline)
                 ) {
                     Column(
-                        modifier = Modifier.padding(18.dp),
+                        modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -216,29 +212,32 @@ fun VivaDemoScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = if (isHindi) "लाइव लेटेंसी व सुरक्षा मेट्रिक्स" else "Live Latency & Evaluation Metrics",
-                                style = MaterialTheme.typography.titleMedium
+                                text = if (isHindi) "लाइव लेटेंसी और सटीकता मेट्रिक्स" else "Latency & Accuracy Metrics",
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                             )
                         }
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             MetricTile(
                                 modifier = Modifier.weight(1f),
-                                value = if (avgLatencyMs > 0) "${avgLatencyMs}ms" else "--",
-                                label = if (isHindi) "औसत समय" else "Avg Latency"
+                                label = if (isHindi) "औसत लेटेंसी" else "Avg Latency",
+                                value = if (avgLatencyMs > 0) "${avgLatencyMs} ms" else "—",
+                                tint = MaterialTheme.colorScheme.primary
                             )
                             MetricTile(
                                 modifier = Modifier.weight(1f),
+                                label = if (isHindi) "सत्यापित UTR" else "Verified UTRs",
                                 value = "$verifiedCreditsCount",
-                                label = if (isHindi) "सत्यापित UTR" else "Verified UTRs"
+                                tint = semantic.safe
                             )
                             MetricTile(
                                 modifier = Modifier.weight(1f),
-                                value = "$blockedThreatsCount",
-                                label = if (isHindi) "ब्लॉक स्कैम" else "Threats Caught"
+                                label = if (isHindi) "खतरे रोके गए" else "Threats Caught",
+                                value = "$threatsCaught",
+                                tint = semantic.danger
                             )
                         }
                     }
@@ -248,22 +247,20 @@ fun VivaDemoScreen(
             if (demoMetrics.isNotEmpty()) {
                 item {
                     Text(
-                        text = if (isHindi) "टेस्ट रन लॉग (मिलीसेकंड):" else "Recent Demo Run Benchmarks:",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        text = if (isHindi) "हाल के परीक्षण परिणाम (ms)" else "Recent Scenario Benchmarks (ms)",
+                        style = MaterialTheme.typography.titleMedium
                     )
                 }
                 items(demoMetrics) { metric ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(12.dp),
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -280,7 +277,7 @@ fun VivaDemoScreen(
                             }
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer
+                                color = MaterialTheme.colorScheme.surface
                             ) {
                                 Text(
                                     text = "${metric.latencyMs} ms",
@@ -288,7 +285,6 @@ fun VivaDemoScreen(
                                         fontFamily = JetBrainsMonoFamily,
                                         fontWeight = FontWeight.Bold
                                     ),
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                 )
                             }
@@ -304,11 +300,11 @@ fun VivaDemoScreen(
 
 @Composable
 private fun DemoScenarioCard(
-    stepNumber: String,
+    number: String,
     title: String,
     description: String,
     icon: ImageVector,
-    accentColor: Color,
+    accent: Color,
     testTag: String,
     onTrigger: () -> Unit
 ) {
@@ -316,44 +312,52 @@ private fun DemoScenarioCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.2.dp, accentColor.copy(alpha = 0.35f))
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = accentColor.copy(alpha = 0.14f)
+                    shape = RoundedCornerShape(12.dp),
+                    color = accent.copy(alpha = 0.14f)
                 ) {
-                    Text(
-                        text = stepNumber,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontFamily = JetBrainsMonoFamily,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = accentColor,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = accent,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = number,
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontFamily = JetBrainsMonoFamily,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            color = accent
+                        )
+                    }
                 }
-                Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(12.dp))
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     modifier = Modifier.weight(1f)
                 )
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = accentColor
-                )
             }
+
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+
             Button(
                 onClick = onTrigger,
                 modifier = Modifier
@@ -361,12 +365,12 @@ private fun DemoScenarioCard(
                     .height(52.dp)
                     .testTag(testTag),
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = accentColor)
+                colors = ButtonDefaults.buttonColors(containerColor = accent)
             ) {
-                Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null)
+                Icon(Icons.Filled.PlayArrow, contentDescription = null)
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "Run Scenario $stepNumber",
+                    text = "Run Scenario $number",
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
                 )
             }
@@ -376,17 +380,18 @@ private fun DemoScenarioCard(
 
 @Composable
 private fun MetricTile(
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
+    label: String,
     value: String,
-    label: String
+    tint: Color
 ) {
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant
+        color = tint.copy(alpha = 0.10f)
     ) {
         Column(
-            modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp),
+            modifier = Modifier.padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
@@ -395,13 +400,22 @@ private fun MetricTile(
                     fontFamily = JetBrainsMonoFamily,
                     fontWeight = FontWeight.Bold
                 ),
-                color = MaterialTheme.colorScheme.primary
+                color = tint
             )
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
+}
+
+private fun rememberAvgLatency(
+    demoMetrics: List<DemoMetricEntry>,
+    riskEvents: List<RiskEventEntity>
+): Long {
+    val samples = demoMetrics.map { it.latencyMs }.filter { it > 0 }
+        .ifEmpty { riskEvents.map { it.latencyMs }.filter { it > 0 } }
+    return if (samples.isEmpty()) 0L else samples.average().toLong()
 }
