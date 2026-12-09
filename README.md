@@ -1,11 +1,19 @@
-# VeriPay-AI
+<p align="center">
+  <img src="app/src/main/res/drawable/veripay_app_icon_1796814823330.jpg" alt="VeriPay-AI App Icon" width="120" />
+</p>
 
-A voice-first Android application that helps small shopkeepers and senior citizens detect UPI scams, with Hindi and English support.
+<h1 align="center">VeriPay-AI</h1>
 
-![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7F52FF)
-![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-BOM%202024.09.00-4285F4)
-![minSdk](https://img.shields.io/badge/minSdk-24-3DDC84)
-![targetSdk](https://img.shields.io/badge/targetSdk-36-3DDC84)
+<p align="center">
+  A voice-first Android application that helps small shopkeepers and senior citizens detect UPI scams, with Hindi and English support.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Kotlin-2.4.21-7F52FF" alt="Kotlin" />
+  <img src="https://img.shields.io/badge/Jetpack%20Compose-BOM%202024.09.00-4285F4" alt="Jetpack Compose" />
+  <img src="https://img.shields.io/badge/minSdk-24-3DDC84" alt="minSdk" />
+  <img src="https://img.shields.io/badge/targetSdk-36-3DDC84" alt="targetSdk" />
+</p>
 
 ## Problem Statement and Solution
 
