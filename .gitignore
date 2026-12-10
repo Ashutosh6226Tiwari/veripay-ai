@@ -20,3 +20,9 @@ debug.keystore
 *.jks
 google-services.json
 .android-preview/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+backend/database/*.db
+backend/models/artifacts/*.pkl

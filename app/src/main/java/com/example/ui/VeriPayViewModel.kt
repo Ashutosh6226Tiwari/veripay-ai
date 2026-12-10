@@ -22,6 +22,7 @@ import com.example.data.local.UserPreferences
 import com.example.data.local.UserPreferencesRepository
 import com.example.data.local.VeriPayDatabase
 import com.example.data.local.VeriPayRepository
+import com.example.domain.AnalysisEngineMode
 import com.example.domain.AppLanguage
 import com.example.domain.CapturedSmsPreview
 import com.example.domain.ContextRiskResult
@@ -29,12 +30,19 @@ import com.example.domain.DemoMetricEntry
 import com.example.domain.DeviceContextSnapshot
 import com.example.domain.EmergencyAlertState
 import com.example.domain.MainDestination
+import com.example.domain.MlModelMetadata
 import com.example.domain.RiskLevel
 import com.example.domain.ScreenshotUiState
 import com.example.domain.SecurityParsers
+import com.example.domain.ServerHealthState
 import com.example.domain.ShieldMode
 import com.example.domain.SmsUiState
 import com.example.domain.VoiceUiState
+import com.example.ml.OnDeviceMlPrediction
+import com.example.ml.OnDeviceOcrEngine
+import com.example.ml.OnDeviceOcrExtraction
+import com.example.ml.OnDeviceSmsClassifier
+import com.example.network.FastApiSecurityClient
 import com.example.service.DeviceContextHelper
 import com.example.service.LiveShieldNotificationEvent
 import com.example.service.NotificationEventBus
@@ -58,7 +66,10 @@ class VeriPayViewModel(
     private val repository: VeriPayRepository,
     private val prefsRepository: UserPreferencesRepository,
     private val geminiService: GeminiSecurityService,
-    private val voiceEngine: VoiceAlertEngine
+    private val voiceEngine: VoiceAlertEngine,
+    private val smsClassifier: OnDeviceSmsClassifier? = OnDeviceSmsClassifier.fromAssets(appContext),
+    private val ocrEngine: OnDeviceOcrEngine = OnDeviceOcrEngine(),
+    private val fastApiClient: FastApiSecurityClient = FastApiSecurityClient()
 ) : ViewModel() {
 
     val preferences: StateFlow<UserPreferences> = prefsRepository.preferencesFlow.stateIn(
@@ -120,6 +131,11 @@ class VeriPayViewModel(
 
     private val _demoMetrics = MutableStateFlow<List<DemoMetricEntry>>(emptyList())
     val demoMetrics: StateFlow<List<DemoMetricEntry>> = _demoMetrics.asStateFlow()
+
+    val mlModelMetadata: MlModelMetadata = smsClassifier?.metadata ?: MlModelMetadata()
+
+    private val _serverHealthState = MutableStateFlow<ServerHealthState>(ServerHealthState.Idle)
+    val serverHealthState: StateFlow<ServerHealthState> = _serverHealthState.asStateFlow()
 
     private val _statusBannerMessage = MutableStateFlow<String?>(null)
     val statusBannerMessage: StateFlow<String?> = _statusBannerMessage.asStateFlow()
@@ -183,6 +199,31 @@ class VeriPayViewModel(
     fun toggleAutoSpeak(enabled: Boolean) {
         viewModelScope.launch {
             prefsRepository.setAutoSpeak(enabled)
+        }
+    }
+
+    fun setEngineMode(mode: AnalysisEngineMode) {
+        viewModelScope.launch {
+            prefsRepository.setEngineMode(mode)
+        }
+    }
+
+    fun setFastApiBaseUrl(url: String) {
+        val cleaned = url.trim()
+        if (cleaned.isBlank()) return
+        _serverHealthState.value = ServerHealthState.Idle
+        viewModelScope.launch {
+            prefsRepository.setFastApiBaseUrl(cleaned)
+        }
+    }
+
+    fun testFastApiConnection(urlOverride: String? = null) {
+        val target = (urlOverride ?: preferences.value.fastApiBaseUrl).trim()
+        if (target.isBlank()) return
+        viewModelScope.launch {
+            prefsRepository.setFastApiBaseUrl(target)
+            _serverHealthState.value = ServerHealthState.Checking
+            _serverHealthState.value = fastApiClient.checkHealth(target)
         }
     }
 
@@ -259,97 +300,136 @@ class VeriPayViewModel(
         viewModelScope.launch {
             val startMs = SystemClock.elapsedRealtime()
             val lang = preferences.value.language
+            val engineMode = preferences.value.engineMode
+            val fastApiUrl = preferences.value.fastApiBaseUrl
+
             _screenshotState.value = ScreenshotUiState.Analyzing(
-                if (lang == AppLanguage.HINDI) "Gemini AI स्क्रीनशॉट और UTR जांच रहा है..."
-                else "Gemini AI is scanning UTR & ledger match..."
+                when (engineMode) {
+                    AnalysisEngineMode.LOCAL_ML_ONLY ->
+                        if (lang == AppLanguage.HINDI) "ऑफ़लाइन ML Kit OCR से UTR और लेजर जांच हो रही है..."
+                        else "Running offline ML Kit OCR & ledger check..."
+                    AnalysisEngineMode.FASTAPI_SERVER ->
+                        if (lang == AppLanguage.HINDI) "FastAPI PaddleOCR सर्वर से स्क्रीनशॉट जांच हो रही है..."
+                        else "Scanning receipt with FastAPI PaddleOCR server..."
+                    AnalysisEngineMode.HYBRID_ML_GEMINI ->
+                        if (lang == AppLanguage.HINDI) "ML Kit OCR + Gemini AI स्क्रीनशॉट और UTR जांच रहा है..."
+                        else "Running ML Kit OCR + Gemini Vision ledger match..."
+                }
             )
+
             try {
-                val extraction = geminiService.analyzePaymentScreenshot(bitmap)
-                val utr = extraction.extractedUtr
-                val amount = extraction.extractedAmount
-                val matchedAlert = if (!utr.isNullOrBlank()) {
-                    repository.findBankAlertByUtr(utr)
-                } else {
-                    null
+                val result: ScreenshotUiState.Result = when (engineMode) {
+                    AnalysisEngineMode.FASTAPI_SERVER -> {
+                        try {
+                            val serverResp = fastApiClient.verifyScreenshot(fastApiUrl, bitmap)
+                            val latencyMs = (SystemClock.elapsedRealtime() - startMs).coerceAtLeast(1L)
+                            ScreenshotUiState.Result(
+                                verified = serverResp.verified,
+                                extractedUtr = serverResp.extractedUtr,
+                                extractedAmount = serverResp.extractedAmount,
+                                payerName = serverResp.payerName,
+                                paymentApp = serverResp.paymentApp,
+                                matchedBankSender = serverResp.matchedBankSender,
+                                reasonEnglish = serverResp.reasonEnglish,
+                                reasonHindi = serverResp.reasonHindi,
+                                tamperingFlags = emptyList(),
+                                latencyMs = latencyMs,
+                                usedGemini = false,
+                                engineLabel = serverResp.engine
+                            )
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Log.w(TAG, "FastAPI screenshot check unreachable, falling back to local ML Kit OCR", e)
+                            val localOcr = runLocalOcrSafe(bitmap)
+                            buildLocalScreenshotResult(
+                                utr = localOcr?.extractedUtr,
+                                amount = localOcr?.extractedAmount,
+                                payerName = localOcr?.payerName,
+                                paymentApp = localOcr?.paymentApp,
+                                tamperingFlags = emptyList(),
+                                startMs = startMs,
+                                usedGemini = false,
+                                engineLabel = "ML Kit OCR (Server Offline Fallback)"
+                            )
+                        }
+                    }
+
+                    AnalysisEngineMode.LOCAL_ML_ONLY -> {
+                        val localOcr = ocrEngine.extractReceiptFields(bitmap)
+                        buildLocalScreenshotResult(
+                            utr = localOcr.extractedUtr,
+                            amount = localOcr.extractedAmount,
+                            payerName = localOcr.payerName,
+                            paymentApp = localOcr.paymentApp,
+                            tamperingFlags = emptyList(),
+                            startMs = startMs,
+                            usedGemini = false,
+                            engineLabel = "ML Kit OCR + Room (Offline)"
+                        )
+                    }
+
+                    AnalysisEngineMode.HYBRID_ML_GEMINI -> {
+                        val localOcr = runLocalOcrSafe(bitmap)
+                        try {
+                            val extraction = geminiService.analyzePaymentScreenshot(bitmap)
+                            buildLocalScreenshotResult(
+                                utr = extraction.extractedUtr ?: localOcr?.extractedUtr,
+                                amount = extraction.extractedAmount ?: localOcr?.extractedAmount,
+                                payerName = extraction.payerName ?: localOcr?.payerName,
+                                paymentApp = extraction.paymentApp ?: localOcr?.paymentApp,
+                                tamperingFlags = extraction.tamperingFlags,
+                                startMs = startMs,
+                                usedGemini = true,
+                                engineLabel = "ML Kit + Gemini Boost"
+                            )
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Log.w(TAG, "Gemini screenshot boost unavailable, using offline ML Kit OCR", e)
+                            buildLocalScreenshotResult(
+                                utr = localOcr?.extractedUtr,
+                                amount = localOcr?.extractedAmount,
+                                payerName = localOcr?.payerName,
+                                paymentApp = localOcr?.paymentApp,
+                                tamperingFlags = emptyList(),
+                                startMs = startMs,
+                                usedGemini = false,
+                                engineLabel = "ML Kit OCR (Offline Fallback)"
+                            )
+                        }
+                    }
                 }
 
-                val amountMatches = matchedAlert != null &&
-                    (amount == null || abs(matchedAlert.amount - amount) < 0.5)
-                val isVerified = matchedAlert != null && amountMatches && extraction.tamperingFlags.isEmpty()
-
-                val latencyMs = SystemClock.elapsedRealtime() - startMs
-
-                val (reasonHi, reasonEn) = when {
-                    isVerified && matchedAlert != null -> {
-                        val amtText = SecurityParsers.formatRupeesSpeechHindi(matchedAlert.amount)
-                        "भुगतान सत्यापित! $amtText बैंक अलर्ट (${matchedAlert.senderHeader}) से UTR $utr मेल खाता है।" to
-                            "PAYMENT VERIFIED! ₹${formatAmount(matchedAlert.amount)} matches genuine bank alert (${matchedAlert.senderHeader}) for UTR $utr."
-                    }
-                    matchedAlert != null && !amountMatches -> {
-                        "सावधान! स्क्रीनशॉट की राशि बैंक अलर्ट (₹${formatAmount(matchedAlert.amount)}) से मेल नहीं खाती। यह नकली स्क्रीनशॉट हो सकता है!" to
-                            "AMOUNT MISMATCH! Screenshot amount does not match bank credit of ₹${formatAmount(matchedAlert.amount)}. Likely doctored proof!"
-                    }
-                    !utr.isNullOrBlank() -> {
-                        "सावधान! UTR $utr आपके बैंक अलर्ट में नहीं मिला। यह स्क्रीनशॉट नकली हो सकता है, सामान न दें!" to
-                            "FAKE / UNVERIFIED! UTR $utr was NOT found in your genuine bank alerts. Do not hand over goods!"
-                    }
-                    else -> {
-                        "सावधान! इस स्क्रीनशॉट में मान्य 12-अंक का UTR नंबर नहीं मिला। अपने बैंक ऐप में बैलेंस जांचें।" to
-                            "UNVERIFIED! Could not find a valid 12-digit UTR in this screenshot. Verify directly in your bank app."
-                    }
-                }
-
-                val result = ScreenshotUiState.Result(
-                    verified = isVerified,
-                    extractedUtr = utr,
-                    extractedAmount = amount ?: matchedAlert?.amount,
-                    payerName = extraction.payerName ?: matchedAlert?.payerName,
-                    paymentApp = extraction.paymentApp,
-                    matchedBankSender = matchedAlert?.senderHeader,
-                    reasonEnglish = reasonEn,
-                    reasonHindi = reasonHi,
-                    tamperingFlags = extraction.tamperingFlags,
-                    latencyMs = latencyMs,
-                    usedGemini = true
-                )
                 _screenshotState.value = result
 
                 repository.logRiskEvent(
-                    eventType = if (isVerified) "SCREENSHOT_VERIFIED" else "FAKE_SCREENSHOT_BLOCKED",
-                    riskScore = if (isVerified) 0 else 92,
-                    riskLevel = if (isVerified) "LOW" else "CRITICAL",
-                    hindiWarning = reasonHi,
-                    englishWarning = reasonEn,
-                    latencyMs = latencyMs
+                    eventType = if (result.verified) "SCREENSHOT_VERIFIED" else "FAKE_SCREENSHOT_BLOCKED",
+                    riskScore = if (result.verified) 0 else 92,
+                    riskLevel = if (result.verified) "LOW" else "CRITICAL",
+                    hindiWarning = result.reasonHindi,
+                    englishWarning = result.reasonEnglish,
+                    latencyMs = result.latencyMs
                 )
 
                 if (demoScenarioLabel != null) {
                     recordDemoMetric(
                         DemoMetricEntry(
                             scenarioTitle = demoScenarioLabel,
-                            outcomeBadge = if (isVerified) "VERIFIED" else "FAKE BLOCKED",
-                            isThreatBlocked = !isVerified,
-                            latencyMs = latencyMs
+                            outcomeBadge = if (result.verified) "VERIFIED" else "FAKE BLOCKED",
+                            isThreatBlocked = !result.verified,
+                            latencyMs = result.latencyMs
                         )
                     )
                 }
 
                 if (preferences.value.autoSpeakAlerts) {
-                    val spoken = if (lang == AppLanguage.HINDI) reasonHi else reasonEn
+                    val spoken = if (lang == AppLanguage.HINDI) result.reasonHindi else result.reasonEnglish
                     voiceEngine.speak(spoken, lang)
                 }
-                if (!isVerified) {
+                if (!result.verified) {
                     voiceEngine.vibrateEmergency()
                 }
-            } catch (e: TimeoutCancellationException) {
-                val elapsed = SystemClock.elapsedRealtime() - startMs
-                Log.e(TAG, "Screenshot verification timed out", e)
-                val msg = if (lang == AppLanguage.HINDI) {
-                    "AI जांच में समय समाप्त हो गया। कृपया इंटरनेट जांच कर फिर प्रयास करें।"
-                } else {
-                    "Gemini screenshot scan timed out. Please check connectivity and try again."
-                }
-                _screenshotState.value = ScreenshotUiState.Error(msg, elapsed)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -361,6 +441,74 @@ class VeriPayViewModel(
                 )
             }
         }
+    }
+
+    private suspend fun runLocalOcrSafe(bitmap: Bitmap): OnDeviceOcrExtraction? {
+        return try {
+            ocrEngine.extractReceiptFields(bitmap)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "On-device ML Kit OCR failed", e)
+            null
+        }
+    }
+
+    private suspend fun buildLocalScreenshotResult(
+        utr: String?,
+        amount: Double?,
+        payerName: String?,
+        paymentApp: String?,
+        tamperingFlags: List<String>,
+        startMs: Long,
+        usedGemini: Boolean,
+        engineLabel: String
+    ): ScreenshotUiState.Result {
+        val matchedAlert = if (!utr.isNullOrBlank()) {
+            repository.findBankAlertByUtr(utr)
+        } else {
+            null
+        }
+
+        val amountMatches = matchedAlert != null &&
+            (amount == null || abs(matchedAlert.amount - amount) < 0.5)
+        val isVerified = matchedAlert != null && amountMatches && tamperingFlags.isEmpty()
+        val latencyMs = (SystemClock.elapsedRealtime() - startMs).coerceAtLeast(1L)
+
+        val (reasonHi, reasonEn) = when {
+            isVerified && matchedAlert != null -> {
+                val amtText = SecurityParsers.formatRupeesSpeechHindi(matchedAlert.amount)
+                "भुगतान सत्यापित! $amtText बैंक अलर्ट (${matchedAlert.senderHeader}) से UTR $utr मेल खाता है।" to
+                    "PAYMENT VERIFIED! ₹${formatAmount(matchedAlert.amount)} matches genuine bank alert (${matchedAlert.senderHeader}) for UTR $utr."
+            }
+            matchedAlert != null && !amountMatches -> {
+                "सावधान! स्क्रीनशॉट की राशि बैंक अलर्ट (₹${formatAmount(matchedAlert.amount)}) से मेल नहीं खाती। यह नकली स्क्रीनशॉट हो सकता है!" to
+                    "AMOUNT MISMATCH! Screenshot amount does not match bank credit of ₹${formatAmount(matchedAlert.amount)}. Likely doctored proof!"
+            }
+            !utr.isNullOrBlank() -> {
+                "सावधान! UTR $utr आपके बैंक अलर्ट में नहीं मिला। यह स्क्रीनशॉट नकली हो सकता है, सामान न दें!" to
+                    "FAKE / UNVERIFIED! UTR $utr was NOT found in your genuine bank alerts. Do not hand over goods!"
+            }
+            else -> {
+                "सावधान! इस स्क्रीनशॉट में मान्य 12-अंक का UTR नंबर नहीं मिला। अपने बैंक ऐप में बैलेंस जांचें।" to
+                    "UNVERIFIED! Could not find a valid 12-digit UTR in this screenshot. Verify directly in your bank app."
+            }
+        }
+
+        return ScreenshotUiState.Result(
+            verified = isVerified,
+            extractedUtr = utr,
+            extractedAmount = amount ?: matchedAlert?.amount,
+            payerName = payerName ?: matchedAlert?.payerName,
+            paymentApp = paymentApp,
+            matchedBankSender = matchedAlert?.senderHeader,
+            reasonEnglish = reasonEn,
+            reasonHindi = reasonHi,
+            tamperingFlags = tamperingFlags,
+            latencyMs = latencyMs,
+            usedGemini = usedGemini,
+            engineLabel = engineLabel
+        )
     }
 
     fun analyzeSms(
@@ -376,69 +524,143 @@ class VeriPayViewModel(
         viewModelScope.launch {
             val startMs = SystemClock.elapsedRealtime()
             val lang = preferences.value.language
+            val engineMode = preferences.value.engineMode
+            val fastApiUrl = preferences.value.fastApiBaseUrl
             _smsState.value = SmsUiState.Analyzing
+
             val localHeuristic = SecurityParsers.evaluateSmsHeuristics(sender, trimmedMessage)
+            val mlPrediction = smsClassifier?.predict(sender, trimmedMessage)
 
             try {
-                val aiResult = geminiService.analyzeSms(
-                    sender = sender,
-                    message = trimmedMessage,
-                    localFlags = localHeuristic.flags
-                )
-                val latencyMs = SystemClock.elapsedRealtime() - startMs
-                val combinedScam = aiResult.isScam || localHeuristic.heuristicScore >= 0.70
-                val combinedConfidence = maxOf(aiResult.confidence, localHeuristic.heuristicScore)
+                val result: SmsUiState.Result = when (engineMode) {
+                    AnalysisEngineMode.LOCAL_ML_ONLY -> {
+                        buildLocalSmsResult(
+                            sender = sender,
+                            localHeuristic = localHeuristic,
+                            mlPrediction = mlPrediction,
+                            startMs = startMs,
+                            engineLabel = "On-Device TF-IDF + LogReg ML"
+                        )
+                    }
 
-                val result = SmsUiState.Result(
-                    isScam = combinedScam,
-                    confidence = combinedConfidence,
-                    senderId = sender.ifBlank { "Unknown" },
-                    isDltValid = localHeuristic.isDltValid,
-                    extractedUtr = localHeuristic.extractedUtr,
-                    extractedAmount = localHeuristic.extractedAmount,
-                    flags = aiResult.flags,
-                    englishWarning = aiResult.englishWarning,
-                    hindiWarning = aiResult.hindiWarning,
-                    latencyMs = latencyMs,
-                    usedGemini = true
-                )
+                    AnalysisEngineMode.FASTAPI_SERVER -> {
+                        try {
+                            val serverResp = fastApiClient.analyzeSms(fastApiUrl, sender, trimmedMessage)
+                            val latencyMs = (SystemClock.elapsedRealtime() - startMs).coerceAtLeast(1L)
+                            SmsUiState.Result(
+                                isScam = serverResp.isScam,
+                                confidence = serverResp.confidence,
+                                senderId = sender.ifBlank { "Unknown" },
+                                isDltValid = serverResp.isDltValid,
+                                extractedUtr = serverResp.extractedUtr ?: localHeuristic.extractedUtr,
+                                extractedAmount = serverResp.extractedAmount ?: localHeuristic.extractedAmount,
+                                flags = serverResp.flags,
+                                englishWarning = serverResp.englishWarning,
+                                hindiWarning = serverResp.hindiWarning,
+                                latencyMs = latencyMs,
+                                usedGemini = false,
+                                mlProbability = serverResp.mlProbability,
+                                topFeatures = serverResp.topFeatures,
+                                engineLabel = serverResp.engine
+                            )
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Log.w(TAG, "FastAPI SMS analyzer unreachable, falling back to on-device ML", e)
+                            buildLocalSmsResult(
+                                sender = sender,
+                                localHeuristic = localHeuristic,
+                                mlPrediction = mlPrediction,
+                                startMs = startMs,
+                                engineLabel = "On-Device TF-IDF ML (Server Offline Fallback)"
+                            )
+                        }
+                    }
+
+                    AnalysisEngineMode.HYBRID_ML_GEMINI -> {
+                        val enrichedFlags = buildList {
+                            addAll(localHeuristic.flags)
+                            if (mlPrediction != null) {
+                                add("Local TF-IDF ML scam score: ${(mlPrediction.probability * 100).toInt()}%")
+                            }
+                        }
+                        try {
+                            val aiResult = geminiService.analyzeSms(
+                                sender = sender,
+                                message = trimmedMessage,
+                                localFlags = enrichedFlags
+                            )
+                            val latencyMs = (SystemClock.elapsedRealtime() - startMs).coerceAtLeast(1L)
+                            val mlProb = mlPrediction?.probability
+                            val combinedScam = aiResult.isScam ||
+                                (mlPrediction?.isScam == true) ||
+                                localHeuristic.heuristicScore >= 0.70
+                            val combinedConfidence = if (combinedScam) {
+                                maxOf(aiResult.confidence, mlProb ?: 0.0, localHeuristic.heuristicScore)
+                            } else {
+                                maxOf(aiResult.confidence, 1.0 - (mlProb ?: 0.1))
+                            }.coerceIn(0.05, 0.99)
+
+                            SmsUiState.Result(
+                                isScam = combinedScam,
+                                confidence = combinedConfidence,
+                                senderId = sender.ifBlank { "Unknown" },
+                                isDltValid = localHeuristic.isDltValid,
+                                extractedUtr = localHeuristic.extractedUtr,
+                                extractedAmount = localHeuristic.extractedAmount,
+                                flags = (aiResult.flags + localHeuristic.flags).distinct(),
+                                englishWarning = aiResult.englishWarning,
+                                hindiWarning = aiResult.hindiWarning,
+                                latencyMs = latencyMs,
+                                usedGemini = true,
+                                mlProbability = mlProb,
+                                topFeatures = mlPrediction?.topFeatures ?: emptyList(),
+                                engineLabel = "TF-IDF ML + Gemini Boost"
+                            )
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Log.w(TAG, "Gemini SMS boost unavailable, using on-device TF-IDF ML", e)
+                            buildLocalSmsResult(
+                                sender = sender,
+                                localHeuristic = localHeuristic,
+                                mlPrediction = mlPrediction,
+                                startMs = startMs,
+                                engineLabel = "On-Device TF-IDF ML (Offline Fallback)"
+                            )
+                        }
+                    }
+                }
+
                 _smsState.value = result
 
                 repository.logRiskEvent(
-                    eventType = if (combinedScam) "PHISHING_SMS_DETECTED" else "SMS_VERIFIED_SAFE",
-                    riskScore = if (combinedScam) (combinedConfidence * 100).toInt().coerceIn(60, 99) else 10,
-                    riskLevel = if (combinedScam) "CRITICAL" else "LOW",
-                    hindiWarning = aiResult.hindiWarning,
-                    englishWarning = aiResult.englishWarning,
-                    latencyMs = latencyMs
+                    eventType = if (result.isScam) "PHISHING_SMS_DETECTED" else "SMS_VERIFIED_SAFE",
+                    riskScore = if (result.isScam) (result.confidence * 100).toInt().coerceIn(60, 99) else 10,
+                    riskLevel = if (result.isScam) "CRITICAL" else "LOW",
+                    hindiWarning = result.hindiWarning,
+                    englishWarning = result.englishWarning,
+                    latencyMs = result.latencyMs
                 )
 
                 if (demoScenarioLabel != null) {
                     recordDemoMetric(
                         DemoMetricEntry(
                             scenarioTitle = demoScenarioLabel,
-                            outcomeBadge = if (combinedScam) "SCAM ${(combinedConfidence * 100).toInt()}%" else "SAFE",
-                            isThreatBlocked = combinedScam,
-                            latencyMs = latencyMs
+                            outcomeBadge = if (result.isScam) "SCAM ${(result.confidence * 100).toInt()}%" else "SAFE",
+                            isThreatBlocked = result.isScam,
+                            latencyMs = result.latencyMs
                         )
                     )
                 }
 
                 if (preferences.value.autoSpeakAlerts) {
-                    val spoken = if (lang == AppLanguage.HINDI) aiResult.hindiWarning else aiResult.englishWarning
+                    val spoken = if (lang == AppLanguage.HINDI) result.hindiWarning else result.englishWarning
                     voiceEngine.speak(spoken, lang)
                 }
-                if (combinedScam) {
+                if (result.isScam) {
                     voiceEngine.vibrateEmergency()
                 }
-            } catch (e: TimeoutCancellationException) {
-                val elapsed = SystemClock.elapsedRealtime() - startMs
-                Log.e(TAG, "SMS analysis timed out", e)
-                _smsState.value = SmsUiState.Error(
-                    if (lang == AppLanguage.HINDI) "AI जांच का समय समाप्त हो गया। कृपया फिर से प्रयास करें।"
-                    else "Gemini SMS analysis timed out. Please try again.",
-                    elapsed
-                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -450,6 +672,58 @@ class VeriPayViewModel(
                 )
             }
         }
+    }
+
+    private fun buildLocalSmsResult(
+        sender: String,
+        localHeuristic: SecurityParsers.LocalSmsHeuristic,
+        mlPrediction: OnDeviceMlPrediction?,
+        startMs: Long,
+        engineLabel: String
+    ): SmsUiState.Result {
+        val latencyMs = (SystemClock.elapsedRealtime() - startMs).coerceAtLeast(1L)
+        val mlProb = mlPrediction?.probability
+        val isScam = (mlPrediction?.isScam == true) || localHeuristic.heuristicScore >= 0.70
+        val confidence = if (isScam) {
+            maxOf(mlProb ?: 0.0, localHeuristic.heuristicScore)
+        } else {
+            maxOf(1.0 - (mlProb ?: 0.10), 1.0 - localHeuristic.heuristicScore)
+        }.coerceIn(0.05, 0.99)
+
+        val flags = buildList {
+            addAll(localHeuristic.flags)
+            if (mlProb != null && isScam) {
+                add("TF-IDF + LogReg ML scam probability: ${(mlProb * 100).toInt()}%")
+            }
+        }.distinct()
+
+        val englishWarning = if (isScam) {
+            "Warning! This SMS appears to be a phishing scam. Do not click links, call unknown numbers, or share OTP or UPI PIN."
+        } else {
+            "This SMS appears genuine based on Indian DLT header rules and on-device ML classification."
+        }
+        val hindiWarning = if (isScam) {
+            "सावधान! यह धोखाधड़ी (Phishing) संदेश लगता है। किसी भी लिंक पर क्लिक न करें और OTP या UPI PIN किसी को न बताएं।"
+        } else {
+            "यह संदेश भारतीय DLT नियम और ML जांच के अनुसार सुरक्षित लगता है। फिर भी अनजान लिंक से सावधान रहें।"
+        }
+
+        return SmsUiState.Result(
+            isScam = isScam,
+            confidence = confidence,
+            senderId = sender.ifBlank { "Unknown" },
+            isDltValid = localHeuristic.isDltValid,
+            extractedUtr = localHeuristic.extractedUtr,
+            extractedAmount = localHeuristic.extractedAmount,
+            flags = flags,
+            englishWarning = englishWarning,
+            hindiWarning = hindiWarning,
+            latencyMs = latencyMs,
+            usedGemini = false,
+            mlProbability = mlProb,
+            topFeatures = mlPrediction?.topFeatures ?: emptyList(),
+            engineLabel = engineLabel
+        )
     }
 
     fun evaluateContextRisk(
@@ -633,6 +907,14 @@ class VeriPayViewModel(
                 receivedAt = System.currentTimeMillis()
             )
             repository.insertBankAlert(alert)
+            if (preferences.value.engineMode == AnalysisEngineMode.FASTAPI_SERVER) {
+                fastApiClient.ingestAlertBestEffort(
+                    baseUrl = preferences.value.fastApiBaseUrl,
+                    sender = alert.senderHeader,
+                    text = alert.rawText,
+                    payerName = alert.payerName
+                )
+            }
             val latencyMs = (SystemClock.elapsedRealtime() - startMs).coerceAtLeast(1L)
             val hindiAnnouncement = "500 रुपये आपके खाते में आ गए हैं।"
             val englishAnnouncement = "500 rupees credited to your account (UTR 412345678901)."
@@ -700,6 +982,7 @@ class VeriPayViewModel(
     override fun onCleared() {
         super.onCleared()
         voiceEngine.release()
+        ocrEngine.close()
     }
 }
 
@@ -713,7 +996,10 @@ class VeriPayViewModelFactory(private val context: Context) : ViewModelProvider.
             repository = VeriPayRepository(db.veriPayDao()),
             prefsRepository = UserPreferencesRepository(appContext),
             geminiService = GeminiSecurityService(),
-            voiceEngine = VoiceAlertEngine(appContext)
+            voiceEngine = VoiceAlertEngine(appContext),
+            smsClassifier = OnDeviceSmsClassifier.fromAssets(appContext),
+            ocrEngine = OnDeviceOcrEngine(),
+            fastApiClient = FastApiSecurityClient()
         ) as T
     }
 }

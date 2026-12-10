@@ -138,6 +138,7 @@ private fun VeriPayAppShell(viewModel: VeriPayViewModel) {
     val voiceState by viewModel.voiceState.collectAsStateWithLifecycle()
     val demoMetrics by viewModel.demoMetrics.collectAsStateWithLifecycle()
     val statusBanner by viewModel.statusBannerMessage.collectAsStateWithLifecycle()
+    val serverHealthState by viewModel.serverHealthState.collectAsStateWithLifecycle()
 
     val isHindi = preferences.language == AppLanguage.HINDI
     val semantic = LocalVeriPayColors.current
@@ -421,7 +422,14 @@ private fun VeriPayAppShell(viewModel: VeriPayViewModel) {
                             onSimulateGenuineCredit = { viewModel.demoSimulateGenuineMerchantCredit() },
                             onSimulateFakeScreenshot = { viewModel.demoSimulateFakeScreenshotAttack() },
                             onSimulateCallCollectScam = { viewModel.demoSimulateActiveCallCollectScam() },
-                            onSimulatePhishingSms = { viewModel.demoSimulatePhishingKycSms() }
+                            onSimulatePhishingSms = { viewModel.demoSimulatePhishingKycSms() },
+                            engineMode = preferences.engineMode,
+                            fastApiBaseUrl = preferences.fastApiBaseUrl,
+                            mlModelMetadata = viewModel.mlModelMetadata,
+                            serverHealthState = serverHealthState,
+                            onEngineModeSelected = { viewModel.setEngineMode(it) },
+                            onFastApiBaseUrlSaved = { viewModel.setFastApiBaseUrl(it) },
+                            onTestServerConnection = { viewModel.testFastApiConnection(it) }
                         )
                     }
                 }

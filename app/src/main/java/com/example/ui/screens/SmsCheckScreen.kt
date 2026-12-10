@@ -100,14 +100,14 @@ fun SmsCheckScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = if (isHindi) "SMS धोखाधड़ी जांच (DLT + Gemini AI)" else "Phishing SMS Analyzer",
+                        text = if (isHindi) "SMS धोखाधड़ी जांच (DLT + ML + AI)" else "Phishing SMS Analyzer",
                         style = MaterialTheme.typography.headlineSmall
                     )
                     Text(
                         text = if (isHindi) {
-                            "संदिग्ध बैंक या KYC मैसेज यहाँ पेस्ट करें। हम भारतीय DLT सेंडर आईडी और फिशिंग लिंक जांचते हैं।"
+                            "संदिग्ध बैंक या KYC मैसेज यहाँ पेस्ट करें। यह भारतीय DLT नियम, ऑन-डिवाइस TF-IDF ML मॉडल और वैकल्पिक Gemini से जांचता है।"
                         } else {
-                            "Paste any suspicious bank, KYC, or refund SMS. Checks Indian DLT sender format + Gemini scam NLP."
+                            "Paste any suspicious bank, KYC, or refund SMS. Runs Indian DLT rules + trained TF-IDF Logistic Regression ML (with optional Gemini boost)."
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -192,7 +192,7 @@ fun SmsCheckScreen(
                             Icon(Icons.Filled.Search, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = if (isHindi) "AI से SMS जांचें" else "Analyze SMS with Gemini AI",
+                                text = if (isHindi) "ML + DLT से SMS जांचें" else "Analyze SMS (ML + DLT)",
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                             )
                         }
@@ -217,7 +217,7 @@ fun SmsCheckScreen(
                                 CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.5.dp)
                                 Spacer(modifier = Modifier.width(14.dp))
                                 Text(
-                                    text = if (isHindi) "DLT और Gemini AI से SMS जांचा जा रहा है..." else "Checking Indian DLT rules & Gemini scam signals...",
+                                    text = if (isHindi) "DLT और ML मॉडल से SMS जांचा जा रहा है..." else "Checking Indian DLT rules & ML scam signals...",
                                     style = MaterialTheme.typography.titleSmall
                                 )
                             }
@@ -252,6 +252,7 @@ fun SmsCheckScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SmsVerdictCard(
     result: SmsUiState.Result,
@@ -298,7 +299,7 @@ private fun SmsVerdictCard(
                         color = Color.White
                     )
                     Text(
-                        text = "Confidence $confidencePercent% · ${result.latencyMs} ms",
+                        text = "${result.engineLabel} · $confidencePercent% · ${result.latencyMs} ms",
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
                         color = Color.White.copy(alpha = 0.9f)
                     )
@@ -363,6 +364,69 @@ private fun SmsVerdictCard(
                                     text = "UTR $it",
                                     style = MaterialTheme.typography.titleSmall.copy(fontFamily = JetBrainsMonoFamily)
                                 )
+                            }
+                        }
+                    }
+                }
+
+                if (result.mlProbability != null || result.topFeatures.isNotEmpty()) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            result.mlProbability?.let { prob ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = if (isHindi) "TF-IDF + LogReg ML स्कोर" else "TF-IDF + LogReg ML Score",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        text = "${(prob * 100).toInt()}% scam risk",
+                                        style = MaterialTheme.typography.labelMedium.copy(
+                                            fontFamily = JetBrainsMonoFamily,
+                                            fontWeight = FontWeight.Bold
+                                        ),
+                                        color = if (prob >= 0.5) semantic.danger else semantic.safe
+                                    )
+                                }
+                            }
+                            if (result.topFeatures.isNotEmpty()) {
+                                Text(
+                                    text = if (isHindi) "मुख्य ML संकेत (Top n-grams):" else "Top ML Risk Tokens:",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    result.topFeatures.forEach { token ->
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = accent.copy(alpha = 0.14f)
+                                        ) {
+                                            Text(
+                                                text = token,
+                                                style = MaterialTheme.typography.labelSmall.copy(
+                                                    fontFamily = JetBrainsMonoFamily,
+                                                    fontWeight = FontWeight.SemiBold
+                                                ),
+                                                color = accent,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
