@@ -1,0 +1,208 @@
+{
+  "backend": "pure-python fallback",
+  "provisional": true,
+  "random_seed": 42,
+  "tolerance": 0.0001,
+  "samples": [
+    {
+      "id": "SMS_0319",
+      "sender": "ELEC-BILL",
+      "text": "मुफ्त 1 साल का 5जी रिचार्ज पाने के लिए अभी b1t.ly/free-5g पर क्लिक करें और ओटीपी दर्ज करें।",
+      "language": "hi",
+      "difficulty": "easy",
+      "scam_type": "short_link",
+      "true_label": 1,
+      "python_probability": 0.8980200913652434
+    },
+    {
+      "id": "SMS_0136",
+      "sender": "JD-MYNTRA",
+      "text": "अमेज़न डिलीवरी: आपका प्रीपेड पार्सल सुरक्षा कर्मी के पास रखा गया है। फोटो अमेज़न ऐप के ऑर्डर भाग में देखें।",
+      "language": "hi",
+      "difficulty": "hard",
+      "scam_type": "",
+      "true_label": 0,
+      "python_probability": 0.2524416216422268
+    },
+    {
+      "id": "SMS_0341",
+      "sender": "AD-SBIALR",
+      "text": "प्रिय Kotak Bank खाताधारक, आपके खाते में नॉमिनी और पैन विवरण अद्यतन नहीं हैं। शाखा आए बिना आप kyc-update.example/nominee-sync पर विवरण अद्यतन कर सकते हैं।",
+      "language": "hi",
+      "difficulty": "hard",
+      "scam_type": "fake_kyc",
+      "true_label": 1,
+      "python_probability": 0.6621486167507159
+    },
+    {
+      "id": "SMS_0094",
+      "sender": "JD-ICICIB",
+      "text": "नए फोन पर आपका Bank of Baroda यूपीआई पंजीकरण शुरू हुआ है। यदि आपने नहीं किया तो तुरंत 1800-202-6161 पर कॉल करें।",
+      "language": "hi",
+      "difficulty": "hard",
+      "scam_type": "",
+      "true_label": 0,
+      "python_probability": 0.2745125109884318
+    },
+    {
+      "id": "SMS_0126",
+      "sender": "+919000010006",
+      "text": "महोदय, आपके मोबाइल पोस्टपेड बिल के 899 रुपये दोहरे भुगतान की वापसी हेतु कृपया प्राप्त पुष्टिकरण कोड हमारे प्रतिनिधि को बताएं।",
+      "language": "hi",
+      "difficulty": "hard",
+      "scam_type": "otp_phishing",
+      "true_label": 1,
+      "python_probability": 0.6786219247522245
+    },
+    {
+      "id": "SMS_0756",
+      "sender": "VM-KOTAKB",
+      "text": "आपका SBI मासिक ई-स्टेटमेंट आधिकारिक ऐप में देखने के लिए तैयार है।",
+      "language": "hi",
+      "difficulty": "easy",
+      "scam_type": "",
+      "true_label": 0,
+      "python_probability": 0.18232978105906295
+    },
+    {
+      "id": "SMS_0240",
+      "sender": "+919000010003",
+      "text": "Aapka ICICI ATM card aaj raat block ho jayega. Chalu rakhne ke liye abhi bit.ly/icici-card par click karein.",
+      "language": "hinglish",
+      "difficulty": "easy",
+      "scam_type": "bank_impersonation",
+      "true_label": 1,
+      "python_probability": 0.8615708910708573
+    },
+    {
+      "id": "SMS_0189",
+      "sender": "DM-AIRTEL",
+      "text": "UIDAI Soochana: Aapka Aadhaar address update request jaanch mein hai. Status sirf myaadhaar.uidai.gov.in par dekhein.",
+      "language": "hinglish",
+      "difficulty": "hard",
+      "scam_type": "",
+      "true_label": 0,
+      "python_probability": 0.22549457933440162
+    },
+    {
+      "id": "SMS_0431",
+      "sender": "+919000010005",
+      "text": "Sir aapke ghar ke internet router badalne ka booking charge Rs 99 refundable hai, kripya refund-desk.example/router-ok par jama kar dein.",
+      "language": "hinglish",
+      "difficulty": "hard",
+      "scam_type": "short_link",
+      "true_label": 1,
+      "python_probability": 0.8636552036657618
+    },
+    {
+      "id": "SMS_0297",
+      "sender": "JK-CANBNK",
+      "text": "Aapke Kotak Bank PPF khaate XX1122 mein Rs 3000.00 jama ho gaye hain.",
+      "language": "hinglish",
+      "difficulty": "easy",
+      "scam_type": "",
+      "true_label": 0,
+      "python_probability": 0.05767123082823107
+    },
+    {
+      "id": "SMS_0552",
+      "sender": "+919000010006",
+      "text": "Aapka LPG subsidy bonus Rs 3000 pending hai! Abhi rb.gy/lpg-win par bank aur PIN details bharein.",
+      "language": "hinglish",
+      "difficulty": "easy",
+      "scam_type": "short_link",
+      "true_label": 1,
+      "python_probability": 0.7986877807119044
+    },
+    {
+      "id": "SMS_0437",
+      "sender": "AD-IRCTCR",
+      "text": "Aapka diagnostic lab report Lucknow center par taiyaar hai, aap le sakte hain.",
+      "language": "hinglish",
+      "difficulty": "easy",
+      "scam_type": "",
+      "true_label": 0,
+      "python_probability": 0.2663489024732235
+    },
+    {
+      "id": "SMS_0432",
+      "sender": "SBI-KYC",
+      "text": "Notice: SBI customer profile requires instant re-KYC now. Update details urgently on tinyurl.com/unblock-acc today.",
+      "language": "en",
+      "difficulty": "easy",
+      "scam_type": "fake_kyc",
+      "true_label": 1,
+      "python_probability": 0.9543863361805289
+    },
+    {
+      "id": "SMS_0536",
+      "sender": "AX-BSESDL",
+      "text": "Delhivery Alert: Your return refund of Rs 1199 will be processed by the seller after quality check. Courier does not ask for OTP or bank PIN.",
+      "language": "en",
+      "difficulty": "hard",
+      "scam_type": "",
+      "true_label": 0,
+      "python_probability": 0.36285975089347255
+    },
+    {
+      "id": "SMS_0498",
+      "sender": "VK-BNKVER",
+      "text": "Notice from Axis Bank Card Services: An annual fee of Rs 1999 is scheduled for tomorrow. To waive this charge politely reply WAIVE and read out the verification code when our agent calls.",
+      "language": "en",
+      "difficulty": "hard",
+      "scam_type": "otp_phishing",
+      "true_label": 1,
+      "python_probability": 0.47314297509204617
+    },
+    {
+      "id": "SMS_0507",
+      "sender": "VM-INDGAS",
+      "text": "Out for delivery: Your book order from Kirana Store will arrive today between 2 PM and 6 PM.",
+      "language": "en",
+      "difficulty": "easy",
+      "scam_type": "",
+      "true_label": 0,
+      "python_probability": 0.30022082641136594
+    },
+    {
+      "id": "SMS_0665",
+      "sender": "SBI-KYC",
+      "text": "Dear customer, your SBI netbanking will be blocked in 2 hours. Visit b1t.ly/pan-link now or Rs 5000 penalty applies.",
+      "language": "en",
+      "difficulty": "easy",
+      "scam_type": "fake_kyc",
+      "true_label": 1,
+      "python_probability": 0.8918881291444655
+    },
+    {
+      "id": "SMS_0509",
+      "sender": "CP-PAYTMB",
+      "text": "Your Bank of Baroda A/c XX3344 is credited by Rs 320.00 through IMPS Ref 411223344556. Available balance is Rs 8940.00.",
+      "language": "en",
+      "difficulty": "easy",
+      "scam_type": "",
+      "true_label": 0,
+      "python_probability": 0.028945628009733142
+    },
+    {
+      "id": "SMS_0165",
+      "sender": "VM-KYCUPD",
+      "text": "Dear Canara Bank Holder, your Demat nominee update failed electronically. Complete verification quickly at secure-pay.example/demat-kyc to keep trading enabled.",
+      "language": "en",
+      "difficulty": "hard",
+      "scam_type": "fake_kyc",
+      "true_label": 1,
+      "python_probability": 0.8661713164526993
+    },
+    {
+      "id": "SMS_0292",
+      "sender": "VM-SBIUPI",
+      "text": "Fuel purchase of Rs 750.00 completed on Canara Bank Card XX3355 at Metro Mart. Bal limit Rs 31200.00.",
+      "language": "en",
+      "difficulty": "easy",
+      "scam_type": "",
+      "true_label": 0,
+      "python_probability": 0.056095130339772
+    }
+  ]
+}

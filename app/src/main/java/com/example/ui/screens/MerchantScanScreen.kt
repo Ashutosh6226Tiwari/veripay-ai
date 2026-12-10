@@ -146,9 +146,9 @@ fun MerchantScanScreen(
                     )
                     Text(
                         text = if (isHindi) {
-                            "Gemini AI स्क्रीनशॉट से 12-अंक का UTR निकालकर आपके असली बैंक अलर्ट से मिलाता है।"
+                            "ऑन-डिवाइस ML Kit OCR (+ वैकल्पिक Gemini / FastAPI) से 12-अंक का UTR निकालकर बैंक अलर्ट से मिलाता है।"
                         } else {
-                            "Gemini Vision extracts the 12-digit UTR & amount and cross-checks your verified bank ledger."
+                            "Extracts the 12-digit UTR & amount using on-device ML Kit OCR (with optional Gemini or FastAPI boost) and checks your bank ledger."
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -454,7 +454,7 @@ private fun ScreenshotVerdictCard(
                         color = Color.White
                     )
                     Text(
-                        text = "Gemini Vision + Local Ledger · ${result.latencyMs} ms",
+                        text = "${result.engineLabel} · ${result.latencyMs} ms",
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
                         color = Color.White.copy(alpha = 0.9f)
                     )

@@ -1,0 +1,561 @@
+id,text,sender,label,language,source,scam_type,difficulty
+SMS_0085,"Dear Customer, your FASTag balance is low (Rs 110). Recharge via your bank app or BBPS before highway travel to prevent blacklist status at toll plazas.",TX-GPAYIN,0,en,synthetic,,hard
+SMS_0468,"Dear Customer, INR 1499.00 spent on Axis Bank Debit Card XX5678 at Local Bakery Surat on 14-03-26.",CP-PAYTMB,0,en,synthetic,,easy
+SMS_0043,जियो अनुस्मारक: आपका प्रीपेड प्लान आज रात 11:59 बजे समाप्त होगा। निर्बाध 5जी सेवा के लिए माईजियो ऐप या https://jio.com/recharge से रिचार्ज करें।,VM-SWIGGY,0,hi,synthetic,,hard
+SMS_0539,"नमस्ते, आपके होटल बुकिंग का 2800 रुपये का रिफंड तैयार है। कृपया व्हाट्सएप पर भेजा गया रिफंड क्यूआर स्कैन करके 4 अंकों का पिन डालें।",PRIZEWIN,1,hi,synthetic,refund_collect,hard
+SMS_0246,Aapke ICICI Bank UPI daily limit Rs 50000 par set kar di gayi hai aapke anurodh par.,VM-KOTAKB,0,hinglish,synthetic,,easy
+SMS_0538,टोल प्लाजा पर आपके HDFC Bank फास्टैग से 85.00 रुपये काटे गए हैं।,JD-ICICIB,0,hi,synthetic,,easy
+SMS_0689,Immediate action required! Your ICICI Bank savings account is on hold. Tap tinyurl.com/update-yono immediately to avoid account lock.,FASTAG-UPD,1,en,synthetic,fake_kyc,easy
+SMS_0619,Paytm cashback Rs 5000 jeeta hai aapne! Claim karne ke liye rb.gy/paytm-win kholein aur OTP batayein.,9000020003,1,hinglish,synthetic,prize_lottery,easy
+SMS_0630,"महोदय, आपके बिजली बिल का पिछला ऑनलाइन भुगतान हमारे रिकॉर्ड में नहीं दिख रहा है। आपूर्ति जारी रखने के लिए कृपया kyc-update.example/bill-verify पर 10 रुपये का सत्यापन शुल्क जमा करें।",JK-RFDUPI,1,hi,synthetic,short_link,hard
+SMS_0504,आपके PNB खाते XX9944 पर एक संदिग्ध डेबिट प्रयास हमारी सुरक्षा प्रणाली ने स्वतः रोक दिया है।,AD-HDFCBK,0,hi,synthetic,,hard
+SMS_0164,Fraud Prevention Tip from PNB: Never enter your UPI PIN to receive a refund or cashback. Report suspicious calls immediately on 1930.,JD-ICICIB,0,en,synthetic,,hard
+SMS_0010,Aapne Rs 50000 Amazon Spin Win jeeta hai! Claim karne ke liye b1t.ly/amzn-spin par UPI PIN dalein.,BANKALERT,1,hinglish,synthetic,prize_lottery,easy
+SMS_0793,"Dear Customer, your Canara Bank cheque book containing 25 leaves has been dispatched via speed post.",CP-PAYTMB,0,en,synthetic,,easy
+SMS_0360,Airtel Xstream Fiber: Scheduled network upgrade tonight 2 AM to 4 AM in Surat. Brief internet outage expected; no technician visit needed.,CP-BLUDRT,0,en,synthetic,,hard
+SMS_0309,Important alert: Axis Bank digital KYC failed verification. Submit Aadhaar and UPI PIN at b1t.ly/bank-kyc right away.,FASTAG-UPD,1,en,synthetic,fake_kyc,easy
+SMS_0280,आपके अनुरोध पर PNB यूपीआई दैनिक सीमा 50000 रुपये निर्धारित कर दी गई है।,JD-ICICIB,0,hi,synthetic,,easy
+SMS_0511,Airtel recharge of Rs 299 with 28 days validity is active on your prepaid number. Thank you.,VM-SWIGGY,0,en,synthetic,,easy
+SMS_0206,Attention HDFC Bank user! Your ATM card and UPI will stop tonight. Submit Aadhaar and UPI PIN at bit.ly/bank-kyc right away.,KYC-DESK,1,en,synthetic,fake_kyc,easy
+SMS_0068,"नमस्ते, आपकी एलपीजी गैस सब्सिडी बैंक खाते से जुड़ नहीं पाई है। नियमित सब्सिडी हेतु कृपया refund-desk.example/gas-link पर बैंक विवरण जांच लें।",VK-BNKVER,1,hi,synthetic,short_link,hard
+SMS_0576,"महोदय, चेक समाशोधन का सर्वर धीमा है, कृपया अभी प्राप्त सुरक्षा ओटीपी की पुष्टि करें ताकि राशि आपके खाते में जमा हो सके।",9999900022,1,hi,synthetic,otp_phishing,hard
+SMS_0735,Aapke FASTag mein Rs 500.00 recharge safal hua. Kul tag balance Rs 820.00 hai.,AD-IRCTCR,0,hinglish,synthetic,,easy
+SMS_0138,Aapka debit card CVV verify karna zaroori hai warna card band hoga. Abhi tinyurl.com/cvv-check kholein.,9000020003,1,hinglish,synthetic,otp_phishing,easy
+SMS_0261,"तुरंत अलर्ट! आपका पीएनबी डेबिट कार्ड लॉक हो गया है, cutt.ly/pnb-card पर पिन डालकर अनलॉक करें।",9000020004,1,hi,synthetic,bank_impersonation,easy
+SMS_0099,महत्वपूर्ण सूचना: आरबीआई निर्देशानुसार 30-04-26 से पूर्व अपनी Axis Bank शाखा में केवाईसी दस्तावेज जमा करें ताकि खाता XX5678 सुचारु चलता रहे।,VM-SBIUPI,0,hi,synthetic,,hard
+SMS_0381,Attention ICICI Bank user! Your ATM card and UPI will stop tonight. Visit rb.gy/pan-link now or Rs 5000 penalty applies.,HDFC-UPD,1,en,synthetic,fake_kyc,easy
+SMS_0456,Electricity Board Notice: Your net-metering solar credit of Rs 840 has been adjusted in this month's bill. View bill in official app.,AD-VICARE,0,en,synthetic,,hard
+SMS_0194,School tuition fee Rs 4500.00 transferred via NEFT from Canara Bank A/c XX3040.,AX-PNBSMS,0,en,synthetic,,easy
+SMS_0636,"Dear Merchant, your daily UPI settlement report failed to sync. Install the merchant helper tool from verify-id.example/qr-sync so tonight's Rs 4500 payout credits smoothly.",DM-ELCBIL,1,en,synthetic,bank_impersonation,hard
+SMS_0220,PhonePe Super Cashback Rs 9999 ready to claim! Click cutt.ly/cashback-now before link expires.,PRIZEWIN,1,en,synthetic,prize_lottery,easy
+SMS_0216,Vi Alert: Aapka aaj ka 90% data khatam ho gaya hai. Extra data pack ke liye Vi official app kholein.,BW-JIOMSG,0,hinglish,synthetic,,hard
+SMS_0285,आपकी स्कूल फीस 4500.00 रुपये एनईएफटी द्वारा सफलतापूर्वक भेजी गई।,AD-IRCTCR,0,hi,synthetic,,easy
+SMS_0234,SBI YONO Alert: WhatsApp ya SMS se koi APK file download na karein. YONO hamesha sirf Google Play Store se update karein.,TX-GPAYIN,0,hinglish,synthetic,,hard
+SMS_0302,Hello! Your scholarship disbursement of Rs 12000 is pending bank confirmation. Please authorize the Re 1 reverse UPI collect prompt to verify your account.,BANKALERT,1,en,synthetic,refund_collect,hard
+SMS_0361,Amazon Delivery: Aapka prepaid parcel guard ke paas rakh diya gaya hai. Photo Amazon app ke Your Orders mein dekhein.,TD-AMZNIN,0,hinglish,synthetic,,hard
+SMS_0415,Hello! Your online order refund of Rs 1499 from City Medical could not be credited automatically. We sent a UPI receive prompt; kindly enter your UPI PIN to accept the refund amount.,9000020004,1,en,synthetic,refund_collect,hard
+SMS_0528,719402 is your OTP for verifying mobile number on DigiLocker. Keep it private.,JK-CANBNK,0,en,synthetic,,easy
+SMS_0021,EMI Reminder: Aapki PNB loan ki Rs 14200 ki kist 05-04-26 ko auto-debit hogi. Bounce charge se bachne ke liye khaate mein balance rakhein.,AD-HDFCBK,0,hinglish,synthetic,,hard
+SMS_0520,"Hi, your courier from Metro Mart needs a minor address confirmation before dispatch. Please confirm your delivery slot and pay the refundable Rs 5 verification charge at b1t.ly/slot-confirm.",CP-PNBKYC,1,en,synthetic,short_link,hard
+SMS_0465,Aapke Bank of Baroda account mein Rs 10000.00 cash deposit Kanpur branch par jama hua.,VM-SBIUPI,0,hinglish,synthetic,,easy
+SMS_0515,"Dear PNB User, your PAN is successfully verified with A/c XX6644. Higher TDS will not be deducted on FD interest.",JD-ICICIB,0,en,synthetic,,hard
+SMS_0643,आपके पानी के बिल 310.00 रुपये का भुगतान प्राप्त हो गया है। धन्यवाद।,CP-BLUDRT,0,hi,synthetic,,easy
+SMS_0256,DTH recharge of Rs 350.00 completed from Kotak Bank A/c XX2030. UPI Ref 427788990011.,AX-PNBSMS,0,en,synthetic,,easy
+SMS_0046,"Axis Bank चेतावनी: बैंक कभी भी फोन या एसएमएस पर ओटीपी, सीवीवी, एटीएम पिन या एनीडेस्क ऐप नहीं मांगता। सतर्क रहें।",AD-HDFCBK,0,hi,synthetic,,hard
+SMS_0695,IRCTC Notice: Your waitlist ticket PNR 4412349876 was auto-cancelled. Refund of Rs 780 will be credited to original payment mode in 3-5 working days.,VM-SWIGGY,0,en,synthetic,,hard
+SMS_0260,"नमस्ते, आपके घर के ब्रॉडबैंड राउटर बदलने का 99 रुपये का रिफंडेबल शुल्क कृपया refund-desk.example/router-ok पर जमा कर दें।",NPCI-HELP,1,hi,synthetic,short_link,hard
+SMS_0306,Indane LPG Safety Alert: Always check cylinder seal before accepting delivery. Official booking helpline is 7718955555.,TX-TATAPL,0,en,synthetic,,hard
+SMS_0091,Namaste from Merchant Onboarding Team. Your shop QR settlement of Rs 1250 is on hold pending verification. Please approve the Rs 1 test collect request in GPay to release full settlement.,9000020003,1,en,synthetic,refund_collect,hard
+SMS_0551,"नमस्ते, आपकी दवा के दोहरे भुगतान 720 रुपये की वापसी की जा रही है। कृपया जीपे खोलकर रिफंड सूचना पर अपना पिन डाल दें।",+919000010005,1,hi,synthetic,refund_collect,hard
+SMS_0131,Kanpur नेत्र चिकित्सालय में आपकी मुलाकात कल सुबह 11 बजे निश्चित है।,VM-INDGAS,0,hi,synthetic,,easy
+SMS_0526,"Namaste ji, aapke courier ka address adhoora hai Lucknow hub par. Delivery confirm karne ke liye refund-desk.example/addr-ok par apna slot book kar lein.",ELEC-BILL,1,hinglish,synthetic,short_link,hard
+SMS_0076,Fuel Point से आया 450 रुपये का Bank of Baroda यूपीआई कलेक्ट अनुरोध अवधि समाप्त होने पर स्वतः रद्द हो गया। कोई राशि नहीं कटी।,TX-GPAYIN,0,hi,synthetic,,hard
+SMS_0702,847261 is the verification code to log in to your Kotak Bank UPI app. Keep this code confidential.,VM-SBIUPI,0,en,synthetic,,easy
+SMS_0654,बिना किसी जांच के 5 लाख का तुरंत लोन पाएं। प्रोसेसिंग फीस 499 रुपये अभी rb.gy/loan-now पर भरें।,ELEC-BILL,1,hi,synthetic,short_link,easy
+SMS_0375,रविवार को सुबह 10 से दोपहर 1 बजे तक Nagpur में पेयजल पाइपलाइन रखरखाव कार्य रहेगा।,AD-VICARE,0,hi,synthetic,,easy
+SMS_0457,"फ्लिपकार्ट वापसी सूचना: आपका सामान आज लिया जाएगा। रिफंड स्वतः बैंक खाते में आता है, इसके लिए कभी यूपीआई पिन दर्ज न करें।",JD-FLPKRT,0,hi,synthetic,,hard
+SMS_0482,"739204 आपका HDFC Bank नेटबैंकिंग ट्रांसफर ओटीपी है। बैंक कर्मचारी कभी ओटीपी नहीं मांगते, किसी को न बताएं।",JD-ICICIB,0,hi,synthetic,,easy
+SMS_0554,UPI Credit: Rs 650.00 received at Metro Mart account XX6622. Transaction Ref 418899001122 -ICICI Bank.,VK-AXISBK,0,en,synthetic,,easy
+SMS_0295,"प्रिय ग्राहक, आपके स्वास्थ्य बीमा कैशलेस कार्ड के नवीनीकरण हेतु कृपया आधार ओटीपी हमारे सलाहकार को साझा करें।",9000020004,1,hi,synthetic,otp_phishing,hard
+SMS_0512,Rs. 240.00 debited from Kotak Bank A/c XX1234 to Metro Mart via UPI Ref 421122334455. Avl Bal Rs 11800.00.,JD-ICICIB,0,en,synthetic,,easy
+SMS_0305,Important: Your car insurance policy expires on 02-04-26. Renew directly on your insurer's official app to avoid vehicle inspection.,TD-AMZNIN,0,en,synthetic,,hard
+SMS_0351,"महोदय, आपकी बिजली मीटर सुरक्षा जमा का ब्याज 640 रुपये तैयार है। राशि पाने के लिए कृपया यूपीआई कलेक्ट अनुरोध स्वीकार करें।",VM-KYCUPD,1,hi,synthetic,refund_collect,hard
+SMS_0663,Your Axis Bank monthly savings account statement for February is ready in the official mobile app.,AX-PNBSMS,0,en,synthetic,,easy
+SMS_0477,आपका 4999 रुपये का यूपीआई रिफंड तैयार है। पैसे लेने के लिए कलेक्ट रिक्वेस्ट स्वीकार करें और यूपीआई पिन डालें।,9000020002,1,hi,synthetic,refund_collect,easy
+SMS_0684,WARNING: Canara Bank wallet KYC deactivated due to incomplete PAN. Tap rb.gy/update-yono immediately to avoid account lock.,NPCI-HELP,1,en,synthetic,fake_kyc,easy
+SMS_0026,"Dear Customer, your Canara Bank Demat account holdings statement for March has been sent to your registered email ID.",VM-KOTAKB,0,en,synthetic,,hard
+SMS_0087,Aapke SBI khaate XX4455 se Rs 1000.00 SIP auto-debit ho gaya hai. Ref 421098765432.,VK-AXISBK,0,hinglish,synthetic,,easy
+SMS_0462,Aapka Bank of Baroda standing instruction bijli bill Rs 1650 kam balance ke karan fail hua. Kripya BBPS se jama karein.,VK-AXISBK,0,hinglish,synthetic,,hard
+SMS_0747,"प्रिय Paytm-Help ग्राहक, आपके पीएफ दावे हेतु पासबुक का पुनः सत्यापन आवश्यक है। कृपया refund-desk.example/epf-verify पर यूएएन और ओटीपी दर्ज करें।",DM-ELCBIL,1,hi,synthetic,fake_kyc,hard
+SMS_0399,Rs. 500.00 credited to a/c XX1234 via UPI Ref No 412345678901 on 12-03-26. Avl Bal: Rs 14250.50 -Canara Bank,TX-GPAYIN,0,en,synthetic,,easy
+SMS_0093,418269 is your verification code for EPFO member passbook login. Do not share.,CP-PAYTMB,0,en,synthetic,,easy
+SMS_0022,"नमस्ते, आपके रद्द उड़ान टिकट के 4200 रुपये का रिफंड यूपीआई से आ रहा है। राशि स्वीकार करने हेतु कृपया कलेक्ट अनुरोध पर पिन डालें।",SBI-KYC,1,hi,synthetic,refund_collect,hard
+SMS_0243,Income tax refund Rs 14200 pending hai! Account mein paane ke liye cutt.ly/tax-ref par debit card details dalein.,+919000010005,1,hinglish,synthetic,short_link,easy
+SMS_0662,"नमस्ते, आपके सिम को 5जी में बदलने के लिए आया 6 अंकों का पुष्टिकरण कोड कृपया हमारे ग्राहक केंद्र 9000035791 पर साझा करें।",9000020004,1,hi,synthetic,otp_phishing,hard
+SMS_0272,Paytm Official Notice: Aapke merchant soundbox ka Rs 125 monthly rent 01-04-26 ko settlement se apne aap katega.,JD-ICICIB,0,hinglish,synthetic,,hard
+SMS_0622,आपके Bank of Baroda रूपे कार्ड का पिन Nagpur एटीएम पर सफलतापूर्वक बदल दिया गया है।,TX-GPAYIN,0,hi,synthetic,,easy
+SMS_0719,Swiggy Dineout: Flat 25% off on family dinner bookings this weekend! Reserve tables via Swiggy app. T&C apply.,DM-AIRTEL,0,en,synthetic,,hard
+SMS_0038,Beneficiary Fuel Point has been activated in your Bank of Baroda netbanking after cooling period.,JD-ICICIB,0,en,synthetic,,easy
+SMS_0610,Your Axis Bank mobile banking login has been restricted today. Visit tinyurl.com/pan-link now or Rs 5000 penalty applies.,9000020001,1,en,synthetic,fake_kyc,easy
+SMS_0549,मुफ्त लैपटॉप योजना में आपका नाम चुना गया है! क्लेम के लिए tinyurl.com/free-lap पर 299 रुपये भरें।,ELEC-BILL,1,hi,synthetic,prize_lottery,easy
+SMS_0368,"845120 aapka DigiLocker login OTP hai. Yeh 10 minute tak manya hai, kisi ko na batayein.",AX-BSESDL,0,hinglish,synthetic,,easy
+SMS_0700,Aapka Canara Bank CKYC number CERSAI dwara verify ho gaya hai. Koi aur karwai zaroori nahi hai.,JD-ICICIB,0,hinglish,synthetic,,hard
+SMS_0303,"Priya grahak, aapke PhonePe-Care account mein galat Rs 2400 ka auto-debit set ho gaya hai. Ise cancel karne ke liye verification OTP abhi share karein.",VM-KYCUPD,1,hinglish,synthetic,otp_phishing,hard
+SMS_0726,Notice: SBI customer profile requires instant re-KYC now. Submit Aadhaar and UPI PIN at bit.ly/bank-kyc right away.,9000020002,1,en,synthetic,fake_kyc,easy
+SMS_0311,Aapka PNB netbanking lock kar diya gaya hai. Unblock karne ke liye turant rb.gy/pnb-open par click karein.,HDFC-UPD,1,hinglish,synthetic,bank_impersonation,easy
+SMS_0367,Rs 1100.00 received in your Bank of Baroda wallet linked A/c XX4488 via UPI Ref 412233445566.,AD-BOBTXN,0,en,synthetic,,easy
+SMS_0128,Appointment confirmed at Jaipur Eye Clinic for tomorrow at 11:00 AM. Carry previous prescription.,JD-FLPKRT,0,en,synthetic,,easy
+SMS_0005,Amazon Festive Sale! Kitchen saman par 40% tak chhoot sirf aaj. Official store par dekhein https://amzn.to/fest-deal-01.,DM-ZOMATO,0,hinglish,synthetic,,hard
+SMS_0364,Mobile recharge of Rs 299.00 paid from Kotak Bank A/c XX8899 via UPI Ref 424455667788.,AD-BOBTXN,0,en,synthetic,,easy
+SMS_0210,Immediate action required! Your Bank of Baroda savings account is on hold. Submit Aadhaar and UPI PIN at rb.gy/bank-kyc right away.,ELEC-BILL,1,en,synthetic,fake_kyc,easy
+SMS_0231,Airtel Fiber: Aaj raat 2 se 4 baje tak Indore mein network upgrade hoga. Thodi der internet band reh sakta hai.,AX-UIDAIA,0,hinglish,synthetic,,hard
+SMS_0334,Electricity bill payment of Rs 1420.00 debited from Kotak Bank A/c XX6677 via BBPS Ref 423344556677.,TX-GPAYIN,0,en,synthetic,,easy
+SMS_0470,"Dear Customer, lCICI has enabled enhanced fraud protection on your account. Please confirm your current UPI PIN on our automated IVR 9000067890 to finalize enrollment.",VK-BNKVER,1,en,synthetic,bank_impersonation,hard
+SMS_0195,"Bhaiya maine aapki dukaan ke QR par galti se Rs 1500 zyada bhej diye the. Maine PhonePe par return request bheji hai, bas apna UPI PIN daal kar approve kar dijiye.",+919000010005,1,hinglish,synthetic,refund_collect,hard
+SMS_0327,टाटा प्ले सूचना: आपके डीटीएच खाते में केवल 18 रुपये शेष हैं। आज रात सेवा बंद होने से बचाने के लिए आधिकारिक टाटा प्ले ऐप से रिचार्ज करें।,AD-IRCTCR,0,hi,synthetic,,hard
+SMS_0133,"Hello, aapke hotel booking ka Rs 2800 refund process ho gaya hai. WhatsApp par bheja gaya refund QR scan karke apna 4-digit PIN enter karein.",FASTAG-UPD,1,hinglish,synthetic,refund_collect,hard
+SMS_0656,"Hello ji, aapki scholarship ke Rs 9000 bank verification ke liye pending hain. Account confirm karne ke liye UPI app mein aayi request par PIN dalein.",+919000010003,1,hinglish,synthetic,refund_collect,hard
+SMS_0452,"सावधान! आपके कार्ड से 45000 रुपये की खरीदारी हुई है, रद्द करने के लिए तुरंत 9000099221 पर ओटीपी बताएं।",HDFC-UPD,1,hi,synthetic,otp_phishing,easy
+SMS_0250,3 बार गलत पिन डालने के कारण आपका SBI एटीएम कार्ड अस्थायी रूप से ब्लॉक हुआ है। आधिकारिक ऐप या शाखा से पिन रीसेट करें।,VM-KOTAKB,0,hi,synthetic,,hard
+SMS_0029,आपके Kotak Bank यूपीआई से Local Bakery को 450.00 रुपये सफलतापूर्वक भेजे गए।,AD-HDFCBK,0,hi,synthetic,,easy
+SMS_0331,390148 is your OTP for registering UPI PIN on Canara Bank A/c XX1234. Never share with callers.,JK-CANBNK,0,en,synthetic,,easy
+SMS_0176,"Sir, aapka prepaid mobile plan do baar kat gaya tha. Rs 599 wapas bhejne ke liye jo 6 ank ka code aaya hai woh kripya share kar dein.",UPI-REFUND,1,hinglish,synthetic,otp_phishing,hard
+SMS_0219,Your Axis Bank debit card domestic ATM limit is set to Rs 20000 per day as per your app settings.,VM-KOTAKB,0,en,synthetic,,easy
+SMS_0130,Alert! ICICI Bank account XX1234 KYC is suspended immediately. Open tinyurl.com/rekyc-now and enter OTP to reactivate.,9999900011,1,en,synthetic,fake_kyc,easy
+SMS_0033,Aapke Axis Bank account XX4499 mein Rs 750.00 customer@ybl se credit hua. UTR 415678901234.,VM-SBIUPI,0,hinglish,synthetic,,easy
+SMS_0230,"महोदय, आपके म्यूचुअल फंड लाभांश के 2150 रुपये खाते में वापस हो गए हैं। त्वरित क्रेडिट हेतु verify-id.example/mf-sync पर लॉगिन पुष्टि करें।",AD-SBIALR,1,hi,synthetic,short_link,hard
+SMS_0059,Grocery purchase of Rs 545.00 debited from Canara Bank A/c XX8800 at Fuel Point via UPI.,JD-ICICIB,0,en,synthetic,,easy
+SMS_0725,"नमस्ते, आपके ब्रॉडबैंड की सुरक्षा जमा राशि 1000 रुपये वापस की जा रही है। कृपया refund-desk.example/bb-refund पर अपने कार्ड विवरण की पुष्टि करें।",AD-SBIALR,1,hi,synthetic,short_link,hard
+SMS_0273,VIP Reward Alert: Rs 19999 cashback expires in 10 minutes! Tap cutt.ly/vip-claim right now.,+919000010003,1,en,synthetic,prize_lottery,easy
+SMS_0380,"Dear Customer, your Bank of Baroda UPI Lite limit is Rs 2000. Top up only through your verified Bank of Baroda UPI app.",VM-KOTAKB,0,en,synthetic,,hard
+SMS_0701,Aapke Bank of Baroda khaate XX6677 mein Rs 180.00 quarterly interest jama kiya gaya hai.,AD-BOBTXN,0,hinglish,synthetic,,easy
+SMS_0750,आपका गैस कनेक्शन आज शाम काट दिया जाएगा। बिल जमा करने के लिए तुरंत 9000066778 पर संपर्क करें।,PAYTM-CARE,1,hi,synthetic,other,easy
+SMS_0558,Aapke SBI savings account XX7722 par nominee details update ho gayi hain.,JD-ICICIB,0,hinglish,synthetic,,easy
+SMS_0012,Winner notification! Rs 1200000 jackpot credited pending fee. Click cutt.ly/release-prize urgently.,HDFC-UPD,1,en,synthetic,prize_lottery,easy
+SMS_0174,"प्रिय AXlS-UPI उपयोगकर्ता, आपके निष्क्रिय खाते को पुनः चालू करने हेतु कृपया secure-pay.example/dormant-open पर ग्राहक आईडी और पासवर्ड से लॉगिन करें।",JK-RFDUPI,1,hi,synthetic,bank_impersonation,hard
+SMS_0445,Attention SBI user! Your ATM card and UPI will stop tonight. Open tinyurl.com/rekyc-now and enter OTP to reactivate.,PAYTM-CARE,1,en,synthetic,fake_kyc,easy
+SMS_0494,372914 आपका Axis Bank स्टेटमेंट डाउनलोड ओटीपी है। इसे किसी को न बताएं।,TX-GPAYIN,0,hi,synthetic,,easy
+SMS_0798,"Sir aapke cheque clearance mein server slow hai, kripya abhi jo security OTP aaya hai woh confirm kar dein taki paisa credit ho sake.",VM-KYCUPD,1,hinglish,synthetic,otp_phishing,hard
+SMS_0601,Government digital reward Rs 15000 approved for your number! Claim instantly at tinyurl.com/gov-bonus.,+919000010002,1,en,synthetic,prize_lottery,easy
+SMS_0638,Aapka courier Customs mein fasa hai. Rs 49 charge bharne ke liye abhi b1t.ly/post-fee par click karein.,+919000010002,1,hinglish,synthetic,short_link,easy
+SMS_0460,"Dear PNB Patron, your digital rupee wallet invite is active. Link your savings account at verify-id.example/cbdc-link using your ATM card details.",CP-PNBKYC,1,en,synthetic,bank_impersonation,hard
+SMS_0659,"प्रिय HDFC Bank सदस्य, आपके यूपीआई लाइट बैलेंस को सुरक्षित रखने हेतु कृपया kyc-update.example/upilite-ok पर सत्यापन कोड दर्ज करें।",DM-ELCBIL,1,hi,synthetic,bank_impersonation,hard
+SMS_0155,"नमस्ते, ऑडिट में आपके मोबाइल नंबर का केवाईसी फोटो धुंधला पाया गया है। कृपया refund-desk.example/sim-photo पर पैन दोबारा अपलोड करें।",TX-WINPRZ,1,hi,synthetic,fake_kyc,hard
+SMS_0064,"प्रिय ग्राहक, आपके Canara Bank खाते XX1234 का आवधिक केवाईसी अगले माह देय है। कृपया अपनी नजदीकी Canara Bank शाखा जाएं या आधिकारिक ऐप से अद्यतन करें। ओटीपी कभी साझा न करें।",VM-SBIUPI,0,hi,synthetic,,hard
+SMS_0114,"Priya PNB user, aapki pension life certificate verification adhoori reh gayi hai. Ghar baithe madad ke liye 9000024680 par call karein.",9000020002,1,hinglish,synthetic,bank_impersonation,hard
+SMS_0053,"Hi, this is the delivery partner for your ordered medicine. Cash on delivery is disabled today; please open secure-pay.example/cod-switch and pay Rs 10 to unlock delivery.",UPI-REFUND,1,en,synthetic,short_link,hard
+SMS_0062,"Namaste, aapke insurance policy ka Rs 3999 auto-renewal band karne ke liye jo opt-out code SMS mein aaya hai woh advisor ko bata dein.",DM-ELCBIL,1,hinglish,synthetic,otp_phishing,hard
+SMS_0612,Gas pipeline connection will be disconnected at 10 PM today. Call billing desk 9000077889 immediately.,9000020003,1,en,synthetic,short_link,easy
+SMS_0172,"Important Reminder: As per RBI guidelines, please submit your re-KYC documents at any Canara Bank branch before 30-04-26 to avoid debit freeze on A/c XX5678.",CP-PAYTMB,0,en,synthetic,,hard
+SMS_0483,Aapka SBI Credit Card bill Rs 8450 teen din mein due hai. Late fee se bachne ke liye official SBI app ya https://hdfcbank.com/pay se bharein.,JK-CANBNK,0,hinglish,synthetic,,hard
+SMS_0553,तुरंत ध्यान दें! आपके खाते से 35000 रुपये कटने वाले हैं। रोकने के लिए अभी ओटीपी बताएं या bit.ly/stop-txn खोलें।,FASTAG-UPD,1,hi,synthetic,otp_phishing,easy
+SMS_0407,Airtel Alert: Your postpaid bill of Rs 599 is overdue by 2 days. Outgoing calls may be barred after 5 days; pay safely in Airtel Thanks app.,TX-TATAPL,0,en,synthetic,,hard
+SMS_0688,Hello from SBI Customer Care. We noticed a duplicate EMI charge of Rs 3450 on your account. Kindly approve the UPI reversal request sent to your phone to receive the refund.,AX-UPICLR,1,en,synthetic,refund_collect,hard
+SMS_0181,"Namaste, aapke FASTag ka yearly KYC refresh zaroori hai naye highway rule ke hisaab se. Kripya verify-id.example/tag-refresh par RC verify kar lein.",DM-ELCBIL,1,hinglish,synthetic,fake_kyc,hard
+SMS_0213,ब्लूडार्ट सूचना: Jaipur में घर बंद होने के कारण पार्सल नहीं दिया जा सका। आधिकारिक ब्लूडार्ट ऐप में निःशुल्क नया समय चुनें।,CP-BLUDRT,0,hi,synthetic,,hard
+SMS_0717,"Dear SB1-YONO User, your monthly statement password has been reset for security. Sign in at verify-id.example/stmt-login with your netbanking credentials to review recent activity.",AD-SBIALR,1,en,synthetic,bank_impersonation,hard
+SMS_0621,Hello from Telecom Nodal Officer. Your SIM KYC document image was blurry during audit. Please re-upload your PAN photo via b1t.ly/sim-doc-fix today.,CP-PNBKYC,1,en,synthetic,fake_kyc,hard
+SMS_0672,यूआईडीएआई सूचना: आपका आधार पता अद्यतन अनुरोध जांच में है। स्थिति केवल myaadhaar.uidai.gov.in पर देखें।,BW-JIOMSG,0,hi,synthetic,,hard
+SMS_0760,"प्रिय Bank of Baroda सदस्य, आपके खाते में 4800 रुपये का अपरिचित यूपीआई मैंडेट दिखा है। इसे रोकने के लिए कृपया प्राप्त एसएमएस कोड साझा करें।",CP-PNBKYC,1,hi,synthetic,otp_phishing,hard
+SMS_0429,"Greetings! As a valued Kotak Bank account holder, your pending refund of Rs 1890 has been initiated. Open your UPI app and authorize the incoming collect prompt with your PIN.",+919000010006,1,en,synthetic,refund_collect,hard
+SMS_0363,SBI Suraksha Alert: Aapke anurodh par aapka Debit Card XX4411 temporary block kar diya gaya hai. Agar aapne nahi kiya to toll-free 1800-11-2211 par call karein.,CP-PAYTMB,0,hinglish,synthetic,,hard
+SMS_0633,"Hi, I am from the courier warehouse in Pune. Your prepaid parcel barcode is damaged; please approve the Rs 2 UPI verification request so the rider can deliver.",9999900022,1,en,synthetic,refund_collect,hard
+SMS_0779,Free Rs 10000 Diwali gift voucher mila hai! Abhi b1t.ly/gift-claim par jaakar bank details bharein.,+919000010005,1,hinglish,synthetic,prize_lottery,easy
+SMS_0740,Immediate action required! Your HDFC Bank savings account is on hold. Click bit.ly/kyc-verify now to update PAN.,+919000010004,1,en,synthetic,fake_kyc,easy
+SMS_0772,Your broadband Wi-Fi bill payment of Rs 799 for March has been received. Next due date 15-04-26.,AX-UIDAIA,0,en,synthetic,,easy
+SMS_0490,Urgent UPI Collect request of Rs 4999 sent to refund your failed order. Enter UPI PIN to receive money.,HDFC-UPD,1,en,synthetic,otp_phishing,easy
+SMS_0703,"Priya PNB customer, aapki FD maturity instructions pending hain. Kripya 9000046802 par call karke apna customer ID aur OTP confirm karein.",+919000010006,1,hinglish,synthetic,bank_impersonation,hard
+SMS_0391,"Aapka WhatsApp number 1 ghante mein band hoga, chalu rakhne ke liye 6 digit code 9000088112 par bhejein.",NPCI-HELP,1,hinglish,synthetic,otp_phishing,easy
+SMS_0603,729158 is your PNB loan statement view OTP. Valid for 5 minutes.,AX-PNBSMS,0,en,synthetic,,easy
+SMS_0028,Delhivery Update: Your Cash on Delivery parcel worth Rs 899 is out for delivery. Pay cash or scan rider's official Delhivery app QR at doorstep only.,DM-AIRTEL,0,en,synthetic,,hard
+SMS_0589,आपके क्रेडिट कार्ड के 8500 रुपये के रिवॉर्ड पॉइंट आज खत्म हो जाएंगे। कैश लेने के लिए b1t.ly/cc-cash खोलें।,9999900011,1,hi,synthetic,short_link,easy
+SMS_0158,HDFC Bank UPI: Rs 85.00 credited to A/c XX2211 from customer@ybl on 15-03-26. Ref No 416677889900.,VK-AXISBK,0,en,synthetic,,easy
+SMS_0766,"Dear Customer, your SBI senior savings interest bonus is pending activation. Please download the helper app from b1t.ly/bank-assist and call our advisor.",AD-SBIALR,1,en,synthetic,bank_impersonation,hard
+SMS_0414,"Bhaiya aaj subah aapke UPI par Rs 2000 extra chale gaye the, galti se zero zyada lag gaya. Kripya GPay request accept karke wapas bhej dein.",9000020003,1,hinglish,synthetic,refund_collect,hard
+SMS_0537,आपके Bank of Baroda कार्ड पर अंतरराष्ट्रीय सेवा बंद होने के कारण एक विदेशी लेनदेन स्वतः रोका गया। आपकी राशि सुरक्षित है।,JK-CANBNK,0,hi,synthetic,,hard
+SMS_0585,"Namaste ji, aapke cashback Rs 950 bank khaate mein bhejne ke liye bas refund-desk.example/cb-sync par apni details confirm kar lein.",VK-BNKVER,1,hinglish,synthetic,short_link,hard
+SMS_0752,"Good afternoon! Regarding your inquiry for shop loan, your subsidy file is approved. Kindly send the Rs 199 document verification fee via the UPI collect request now.",JK-RFDUPI,1,en,synthetic,refund_collect,hard
+SMS_0346,आपका केनरा बैंक डेबिट कार्ड बंद हो रहा है। तुरंत चालू करने के लिए 9000077889 पर कॉल करके सीवीवी बताएं।,FASTAG-UPD,1,hi,synthetic,otp_phishing,easy
+SMS_0780,"BSES Bijli Soochana: Kal subah 11 se 1 baje tak Patna mein transformer repair ke karan bijli band rahegi, fir apne aap aa jayegi.",AX-UIDAIA,0,hinglish,synthetic,,hard
+SMS_0620,"Dear Customer, an unrecognized UPI mandate of Rs 4500 was detected. Share the stop-mandate OTP sent to your number so our executive can block it for you.",AD-SBIALR,1,en,synthetic,otp_phishing,hard
+SMS_0379,एयरटेल थैंक्स ऑफर: अपने एयरटेल थैंक्स ऐप में 1जीबी मुफ्त आपातकालीन डेटा कूपन प्राप्त करें।,TX-TATAPL,0,hi,synthetic,,hard
+SMS_0710,Your annual health checkup lab report is ready for collection at Surat diagnostic center.,BW-JIOMSG,0,en,synthetic,,easy
+SMS_0357,"Dear Customer, your credit card protection plan worth Rs 2499 starts tonight. If you want to opt out, please share the opt-out OTP with our support agent.",VK-BNKVER,1,en,synthetic,otp_phishing,hard
+SMS_0030,Flipkart Big Billion Lucky Winner! Claim Rs 45000 gift card at cutt.ly/fk-winner now.,+919000010003,1,en,synthetic,prize_lottery,easy
+SMS_0669,Aapke SBI UPI registration naye phone par shuru hua hai. Agar aapne nahi kiya to turant 1800-202-6161 par call karein.,TX-GPAYIN,0,hinglish,synthetic,,hard
+SMS_0383,"Priya HDFC Bank member, aapke standing instruction fail hone par late fee lag sakti hai. Kripya refund-desk.example/si-update par card details refresh karein.",VK-BNKVER,1,hinglish,synthetic,short_link,hard
+SMS_0404,"SBI YONO user alert: Aapka account aaj band hoga, turant PAN card verify karein b1t.ly/yono-pan par.",9000020001,1,hinglish,synthetic,fake_kyc,easy
+SMS_0137,You are selected for Rs 100000 Diwali Bumper Cashback! Tap b1t.ly/lucky-claim and pay Rs 499 fee.,BANKALERT,1,en,synthetic,prize_lottery,easy
+SMS_0524,Greetings! Your mutual fund dividend of Rs 3820 bounced due to IFSC mismatch. Please update your bank login at secure-pay.example/mf-credit for same-day transfer.,AX-UPICLR,1,en,synthetic,short_link,hard
+SMS_0223,Aapke Axis Bank khaate XX9900 ka balance 19-03-26 ko Rs 21450.00 hai.,VM-SBIUPI,0,hinglish,synthetic,,easy
+SMS_0604,"Dear Customer, aapke Paytm-Help credit card par Rs 1999 annual charge lagne wala hai. Charge hatwane ke liye bas aaya hua 6-digit cancellation OTP bata dein.",VK-BNKVER,1,hinglish,synthetic,otp_phishing,hard
+SMS_0574,आपके SBI खाते में Pune शाखा पर 10000.00 रुपये नकद जमा किए गए।,CP-PAYTMB,0,hi,synthetic,,easy
+SMS_0744,आपके ICICI Bank खाते में 28500.00 रुपये वेतन एनईएफटी द्वारा जमा हुआ है।,AD-BOBTXN,0,hi,synthetic,,easy
+SMS_0003,"Aapke credit card se Rs 45000 ka transaction hua hai, cancel karne ke liye abhi 9000099221 par OTP batayein.",UPI-REFUND,1,hinglish,synthetic,otp_phishing,easy
+SMS_0625,482910 आपका Axis Bank यूपीआई लॉगिन ओटीपी है। यह 5 मिनट तक मान्य है। इसे किसी के साथ साझा न करें।,JK-CANBNK,0,hi,synthetic,,easy
+SMS_0104,"प्रिय PNB ग्राहक, आपके खाते का सीकेवाईसी अद्यतन लंबित है। आप बिना शाखा गए verify-id.example/ckyc-update पर दो मिनट में पूरा कर सकते हैं।",JK-RFDUPI,1,hi,synthetic,fake_kyc,hard
+SMS_0602,WARNING: Canara Bank wallet KYC deactivated due to incomplete PAN. Open tinyurl.com/rekyc-now and enter OTP to reactivate.,9000020003,1,en,synthetic,fake_kyc,easy
+SMS_0570,JACKPOT WINNER! Your mobile number won Rs 500000 lottery reward. Click b1t.ly/claim-prize immediately.,UPI-REFUND,1,en,synthetic,prize_lottery,easy
+SMS_0742,UPI Debit: Rs 60.00 paid to localshop@paytm from Kotak Bank A/c XX2211. Ref 422233445566.,JD-ICICIB,0,en,synthetic,,easy
+SMS_0100,Aapke ICICI Bank khaate XX8899 mein Rs 2500.00 IMPS Ref 414567890123 se credit hua hai.,AD-BOBTXN,0,hinglish,synthetic,,easy
+SMS_0073,"Dear PNB Customer, your request to temporarily freeze Debit Card XX1100 has been processed. Unfreeze anytime in official mobile app.",JD-ICICIB,0,en,synthetic,,hard
+SMS_0301,Urgent Update from Lucknow Municipal Corp: Last date for 10% property tax rebate is 31-03-26. Pay at official municipal counter or portal.,VM-INDGAS,0,en,synthetic,,hard
+SMS_0148,स्विगी ऑफर: आज रात किराना ऑर्डर पर 100 रुपये की सीधी छूट! केवल आधिकारिक स्विगी ऐप से ऑर्डर करें।,JD-FLPKRT,0,hi,synthetic,,hard
+SMS_0556,Aapka broadband bill Rs 799.00 jama ho gaya hai. Wi-Fi seva bina rukawat chalu rahegi.,TX-TATAPL,0,hinglish,synthetic,,easy
+SMS_0236,"नमस्ते, मैं Kotak Bank ग्राहक सेवा से बात कर रहा हूँ। आपके खाते की वार्षिक केवाईसी पुष्टि लंबित है, कृपया सेवा जारी रखने के लिए आया हुआ सत्यापन कोड साझा करें।",TX-WINPRZ,1,hi,synthetic,otp_phishing,hard
+SMS_0458,आपका पेटीएम केवाईसी रद्द हो गया है। वॉलेट चालू रखने के लिए अभी tinyurl.com/paytm-kyc पर ओटीपी डालें।,9000020003,1,hi,synthetic,fake_kyc,easy
+SMS_0345,आपका डीटीएच रिचार्ज 310.00 रुपये सफल रहा। सभी चैनल चालू हैं।,AD-VICARE,0,hi,synthetic,,easy
+SMS_0208,"Dear PNB Cardholder, a charge of Rs 3999 at Fuel Point triggered our automated fraud check. Reply N only to this official short code if you did not authorize it.",AX-PNBSMS,0,en,synthetic,,hard
+SMS_0304,"नमस्ते जी, आपके क्रेडिट स्कोर से गलत विलंब शुल्क हटवाने के लिए कृपया अभी आया 6 अंकों का सत्यापन कोड प्रतिनिधि को बताएं।",SBI-KYC,1,hi,synthetic,otp_phishing,hard
+SMS_0107,"प्रिय Axis Bank ग्राहक, आपकी सावधि जमा परिपक्वता निर्देश लंबित हैं। कृपया 9000046802 पर कॉल करके ग्राहक आईडी और ओटीपी की पुष्टि करें।",VM-KYCUPD,1,hi,synthetic,bank_impersonation,hard
+SMS_0418,"Priya Axis Bank grahak, aapke khate ka CKYC update karna zaroori hai. Aap kyc-update.example/ckyc-update par 2 minute mein khud kar sakte hain.",CP-PNBKYC,1,hinglish,synthetic,fake_kyc,hard
+SMS_0127,Delivery Attempt Failed: Our BlueDart courier could not reach you at Nagpur. Reschedule delivery free inside the official BlueDart tracking app with AWB 77889900.,JD-MYNTRA,0,en,synthetic,,hard
+SMS_0773,Hello! Your train ticket TDR refund of Rs 980 could not reach your bank. Kindly enter your UPI PIN on the incoming refund prompt to receive it today.,NPCI-HELP,1,en,synthetic,refund_collect,hard
+SMS_0787,Aapka Axis Bank FD number XX4433 agle 12 mahine ke liye renew ho gaya hai.,AD-BOBTXN,0,hinglish,synthetic,,easy
+SMS_0559,Final notice from Kotak Bank: PAN and Aadhaar KYC pending. Update details urgently on tinyurl.com/unblock-acc today.,FASTAG-UPD,1,en,synthetic,fake_kyc,easy
+SMS_0527,"Dear Customer, your health insurance cashless card renewal requires quick verification. Please share the Aadhaar OTP received on your phone with our renewal advisor.",+919000010005,1,en,synthetic,otp_phishing,hard
+SMS_0340,"प्रिय SB1-YONO सदस्य, आपकी दैनिक यूपीआई सीमा 1 लाख रुपये तक बढ़ाने के लिए कृपया अपने पेमेंट ऐप में आए अनुरोध की पुष्टि करें।",JK-RFDUPI,1,hi,synthetic,refund_collect,hard
+SMS_0464,"Dear ICICI Bank Account Holder, your CKYC record 10002233445566 has been verified by CERSAI. Download your CKYC card from official portal.",JD-ICICIB,0,en,synthetic,,hard
+SMS_0484,"नमस्ते, आपके रद्द किए गए ऑनलाइन ऑर्डर का 1299 रुपये का रिफंड तैयार है। खाते में राशि प्राप्त करने के लिए जीपे पर आए अनुरोध को पिन डालकर स्वीकार करें।",JK-RFDUPI,1,hi,synthetic,refund_collect,hard
+SMS_0609,IRCTC Soochana: Aapka waitlist ticket PNR 4412349876 auto-cancel ho gaya. Rs 780 ka refund 3 se 5 din mein apne aap khaate mein aa jayega.,BW-JIOMSG,0,hinglish,synthetic,,hard
+SMS_0451,"Aapke Axis Bank loan ka foreclosure NOC Nagpur branch mein taiyaar hai, aap aakar le sakte hain.",VM-SBIUPI,0,hinglish,synthetic,,hard
+SMS_0754,Income Tax Department Reminder: Link PAN with Aadhaar on the official incometax.gov.in portal if not already done. Ignore unsolicited SMS links.,VK-DELHVR,0,en,synthetic,,hard
+SMS_0374,Notice: Canara Bank customer profile requires instant re-KYC now. Visit tinyurl.com/pan-link now or Rs 5000 penalty applies.,SBI-KYC,1,en,synthetic,fake_kyc,easy
+SMS_0054,Alert! PNB account XX1234 KYC is suspended immediately. Click bit.ly/kyc-verify now to update PAN.,+919000010006,1,en,synthetic,fake_kyc,easy
+SMS_0259,Final notice from Axis Bank: PAN and Aadhaar KYC pending. Open b1t.ly/rekyc-now and enter OTP to reactivate.,+919000010003,1,en,synthetic,fake_kyc,easy
+SMS_0254,Bumper lucky draw mein aapka number chuna gaya hai! Rs 10 lakh lene ke liye bit.ly/bumper-win par click karein.,9000020004,1,hinglish,synthetic,prize_lottery,easy
+SMS_0704,PNB Alert: Your account XX7788 KYC was successfully updated at Pune branch. No further action is required. Do not click unknown links.,AX-PNBSMS,0,en,synthetic,,hard
+SMS_0323,Alert! HDFC Bank account XX1234 KYC is suspended immediately. Update details urgently on rb.gy/unblock-acc today.,+919000010003,1,en,synthetic,fake_kyc,easy
+SMS_0660,आपके HDFC Bank खाते XX3344 से Metro Mart को यूपीआई द्वारा 320.00 रुपये का भुगतान हुआ। शेष राशि 9450.00 रुपये।,AD-BOBTXN,0,hi,synthetic,,easy
+SMS_0534,लकी ड्रॉ विजेता! आपको मुफ्त स्मार्टफोन और 75000 रुपये मिले हैं। क्लेम करने के लिए cutt.ly/lucky-gift खोलें।,FASTAG-UPD,1,hi,synthetic,prize_lottery,easy
+SMS_0430,Kotak Bank धोखाधड़ी बचाव संदेश: रिफंड या कैशबैक पाने के लिए कभी यूपीआई पिन न डालें। किसी भी ठगी की सूचना तुरंत 1930 पर दें।,AD-BOBTXN,0,hi,synthetic,,hard
+SMS_0202,Aapka Jaipur clinic ka appointment kal subah 11 baje confirm hai.,DM-ZOMATO,0,hinglish,synthetic,,easy
+SMS_0300,Your OTP for Axis Bank netbanking fund transfer of Rs 1500 is 739204. Never share OTP with anyone including bank staff.,VM-KOTAKB,0,en,synthetic,,easy
+SMS_0024,Use 615829 as your Canara Bank Debit Card transaction OTP at Metro Mart. Valid for 3 mins. Do not disclose.,AX-PNBSMS,0,en,synthetic,,easy
+SMS_0315,Your HDFC Bank debit card annual maintenance charge of Rs 236 (incl GST) will be debited next week as per tariff schedule.,JK-CANBNK,0,en,synthetic,,hard
+SMS_0115,बैंक अलर्ट: आपका यूपीआई खाता आज बंद होगा। तुरंत bit.ly/upi-verify पर जाकर सत्यापन करें।,PRIZEWIN,1,hi,synthetic,bank_impersonation,easy
+SMS_0768,Sarkari yojana ke tahat Rs 12000 mil rahe hain! Turant rb.gy/yojana-cash par Aadhaar aur OTP dalein.,HDFC-UPD,1,hinglish,synthetic,otp_phishing,easy
+SMS_0734,"Dear Customer, your Bank of Baroda Fixed Deposit TDS certificate Form 16A is ready for download inside official NetBanking.",VK-AXISBK,0,en,synthetic,,hard
+SMS_0411,Cheque No 004512 for Rs 12000.00 cleared and credited to SBI A/c XX5599. Avl Bal Rs 54300.00.,VM-KOTAKB,0,en,synthetic,,easy
+SMS_0420,Aapki cheque book 25 panno ke saath speed post se bhej di gayi hai -ICICI Bank.,AD-BOBTXN,0,hinglish,synthetic,,easy
+SMS_0785,"Aapka DTH recharge Rs 310.00 safal raha, sabhi channel chalu hain.",DM-AIRTEL,0,hinglish,synthetic,,easy
+SMS_0318,सरकारी योजना के तहत 15000 रुपये सीधे खाते में पाने के लिए अभी cutt.ly/gov-cash पर आधार ओटीपी डालें।,9999900011,1,hi,synthetic,otp_phishing,easy
+SMS_0032,Aapke ICICI Bank khaate XX1234 mein Rs 500.00 UPI Ref 412345678901 se jama hue hain. Kul balance Rs 14250.00.,CP-PAYTMB,0,hinglish,synthetic,,easy
+SMS_0731,जोमैटो गोल्ड सदस्यता कल 149 रुपये में नवीनीकृत होगी। आप जोमैटो ऐप सेटिंग में कभी भी इसे बंद कर सकते हैं।,VK-DELHVR,0,hi,synthetic,,hard
+SMS_0117,Alert! HDFC Bank account XX1234 KYC is suspended immediately. Submit Aadhaar and UPI PIN at bit.ly/bank-kyc right away.,SBI-KYC,1,en,synthetic,fake_kyc,easy
+SMS_0514,Your recurring deposit maturity of Rs 15600.00 is credited to HDFC Bank savings A/c XX9922.,AD-BOBTXN,0,en,synthetic,,easy
+SMS_0642,एयरटेल अलर्ट: आपका 599 रुपये का पोस्टपेड बिल 2 दिन से बकाया है। सेवा जारी रखने के लिए कृपया एयरटेल थैंक्स ऐप में भुगतान करें।,AD-VICARE,0,hi,synthetic,,hard
+SMS_0394,"Dear Customer, thank you for banking with SBl. To continue receiving SMS alerts without interruption, confirm your identity using the one-time code shared on call with our executive.",AD-SBIALR,1,en,synthetic,otp_phishing,hard
+SMS_0594,"Dear Patron, your HDFC Bank UPI collect request of Rs 450 from City Medical has expired automatically because no action was taken. Your account was not debited.",VM-SBIUPI,0,en,synthetic,,hard
+SMS_0080,आपका एटीएम कार्ड आज रात ब्लॉक कर दिया जाएगा। चालू रखने के लिए तुरंत bit.ly/atm-open पर पिन अपडेट करें।,9000020003,1,hi,synthetic,otp_phishing,easy
+SMS_0419,Jio 5G prepaid pack Rs 349 activated successfully. Daily 2GB high-speed data refreshed.,TX-TATAPL,0,en,synthetic,,easy
+SMS_0129,Your Axis Bank PPF account XX7766 received contribution of Rs 5000.00 on 15-03-26.,CP-PAYTMB,0,en,synthetic,,easy
+SMS_0135,"738291 aapka SBI netbanking transfer OTP hai. Bank staff kabhi OTP nahi maangta, kisi ko na batayein.",TX-GPAYIN,0,hinglish,synthetic,,easy
+SMS_0222,"Dear Subscriber, your broadband security deposit refund of Rs 1500 is ready. Please enter your debit card expiry and OTP at b1t.ly/deposit-back to receive funds.",TX-WINPRZ,1,en,synthetic,short_link,hard
+SMS_0592,"Dear Customer, Bank of Baroda will never call or send links asking for OTP, CVV, ATM PIN, or screen-sharing apps like AnyDesk. Stay vigilant!",VK-AXISBK,0,en,synthetic,,hard
+SMS_0089,Final notice from Kotak Bank: PAN and Aadhaar KYC pending. Visit tinyurl.com/pan-link now or Rs 5000 penalty applies.,9999900022,1,en,synthetic,fake_kyc,easy
+SMS_0447,"आपके ICICI Bank ऋण की समाप्ति एनओसी Indore शाखा में तैयार है, कृपया कार्यदिवस में प्राप्त कर लें।",JD-ICICIB,0,hi,synthetic,,hard
+SMS_0737,Attention! Your Axis Bank home loan EMI of Rs 14200 is scheduled for auto-debit on 05-04-26. Maintain sufficient balance in A/c XX3344 to avoid bounce charges.,VK-AXISBK,0,en,synthetic,,hard
+SMS_0727,"Sir aapke mobile recharge par Rs 399 do baar kat gaya hai, refund lene ke liye PhonePe par bheji request accept karke PIN dalein.",ELEC-BILL,1,hinglish,synthetic,refund_collect,hard
+SMS_0265,"चेतावनी! आपका एसबीआई केवाईसी आज समाप्त हो गया है। 2 घंटे में खाता बंद हो जाएगा, तुरंत rb.gy/sbi-kyc पर अपडेट करें।",+919000010002,1,hi,synthetic,fake_kyc,easy
+SMS_0683,Lucknow एटीएम पर असफल निकासी के 1500 रुपये आरबीआई नियम के अनुसार स्वतः आपके Bank of Baroda खाते XX3322 में जमा हो गए हैं।,AD-HDFCBK,0,hi,synthetic,,hard
+SMS_0588,"Priya PhonePe-Care client, aapke UPI Lite balance ko safe transfer karne ke liye verify-id.example/upilite-ok par verification code dalein.",DM-ELCBIL,1,hinglish,synthetic,bank_impersonation,hard
+SMS_0678,Tata Play Alert: Your DTH account balance is Rs 18. Recharge inside the official Tata Play app before tonight to avoid service interruption.,AX-BSESDL,0,en,synthetic,,hard
+SMS_0252,Aapke Axis Bank RuPay card ka PIN Kanpur ATM par safaltapoorvak badal diya gaya hai.,AX-PNBSMS,0,hinglish,synthetic,,easy
+SMS_0289,EPFO Alert: Your PF transfer claim ID DL123456 is approved. Amount will reflect in your passbook shortly; no fee or OTP is required.,DM-AIRTEL,0,en,synthetic,,hard
+SMS_0777,"Dear customer, your ICICI Bank netbanking will be blocked in 2 hours. Open rb.gy/rekyc-now and enter OTP to reactivate.",SBI-KYC,1,en,synthetic,fake_kyc,easy
+SMS_0207,361947 is your OTP to enable contactless payment inside SBI official app.,JD-ICICIB,0,en,synthetic,,easy
+SMS_0204,आपके ICICI Bank खाते से दवा की दुकान पर 280.00 रुपये का यूपीआई भुगतान सफल रहा।,AD-HDFCBK,0,hi,synthetic,,easy
+SMS_0388,"महोदय, आपका मोबाइल रिचार्ज इस माह दो बार कट गया है। 599 रुपये वापस करने के लिए कृपया एसएमएस में आया 6 अंकों का कोड साझा करें।",VM-KYCUPD,1,hi,synthetic,otp_phishing,hard
+SMS_0746,Sir aapki dawai ki duplicate payment Rs 720 wapas ki ja rahi hai. GPay kholein aur refund notification par apna PIN daal dein.,+919000010002,1,hinglish,synthetic,refund_collect,hard
+SMS_0144,"Priya Bank of Baroda user, aapka monthly e-statement password reset kiya gaya hai. Naya password set karne ke liye verify-id.example/estmt-set kholein.",VM-KYCUPD,1,hinglish,synthetic,bank_impersonation,hard
+SMS_0386,आपके PNB कार्ड से पेट्रोल पंप पर 750.00 रुपये का भुगतान पूरा हुआ।,AD-BOBTXN,0,hi,synthetic,,easy
+SMS_0239,HDFC Bank Special Offer: Pre-approved personal loan check available inside your official NetBanking dashboard at https://hdfcbank.com/loans.,AD-HDFCBK,0,en,synthetic,,hard
+SMS_0251,Your SBI UPI daily transaction limit has been updated to Rs 50000 as requested in app.,JD-ICICIB,0,en,synthetic,,easy
+SMS_0293,Important alert: ICICI Bank digital KYC failed verification. Visit cutt.ly/pan-link now or Rs 5000 penalty applies.,PAYTM-CARE,1,en,synthetic,fake_kyc,easy
+SMS_0743,"आपका एयरटेल नंबर आज बंद हो जाएगा, तुरंत rb.gy/airtel-kyc पर आधार नंबर और ओटीपी भरें।",FASTAG-UPD,1,hi,synthetic,fake_kyc,easy
+SMS_0723,Notice: HDFC Bank customer profile requires instant re-KYC now. Open bit.ly/rekyc-now and enter OTP to reactivate.,NPCI-HELP,1,en,synthetic,fake_kyc,easy
+SMS_0019,Online order return Rs 2500 UPI refund ready hai! Paisa lene ke liye cutt.ly/ref-now par UPI PIN dalein.,9999900011,1,hinglish,synthetic,refund_collect,easy
+SMS_0101,Kotak Bank Suraksha Salah: Refund ya cashback paane ke liye kabhi UPI PIN na dalein. Kisi bhi fraud ki shikayat 1930 par karein.,VM-KOTAKB,0,hinglish,synthetic,,hard
+SMS_0547,BlueDart Tracking: Your bank cheque book parcel is out for delivery. No delivery fee is payable to the courier executive.,TD-AMZNIN,0,en,synthetic,,hard
+SMS_0284,Attention Kotak Bank user! Your ATM card and UPI will stop tonight. Tap b1t.ly/update-yono immediately to avoid account lock.,9000020002,1,en,synthetic,fake_kyc,easy
+SMS_0541,"Dear Customer, your Kotak Bank Credit Card XX9900 payment of Rs 8450 is due in 3 days. Pay via Kotak Bank official app or https://hdfcbank.com/pay to avoid late fee.",JK-CANBNK,0,en,synthetic,,hard
+SMS_0090,Share your 6 digit OTP right now to stop unauthorized Rs 49999 debit from SBI account.,+919000010003,1,en,synthetic,otp_phishing,easy
+SMS_0690,फ्लिपकार्ट बचत दिवस: इलेक्ट्रॉनिक्स पर 500 रुपये अतिरिक्त छूट! ऑफर देखें https://fkrt.it/elec-sale-02 पर।,CP-BLUDRT,0,hi,synthetic,,hard
+SMS_0330,Instant loan Rs 3 lakh bina kagaz ke! Turant bit.ly/easy-loan par Rs 499 fee jama karein.,9999900022,1,hinglish,synthetic,short_link,easy
+SMS_0647,Aapka car insurance 02-04-26 ko samapt ho raha hai. Bina inspection ke renew karne ke liye apni insurance company ki official app kholein.,AD-IRCTCR,0,hinglish,synthetic,,hard
+SMS_0051,"Dear Customer, your Kotak Bank auto-sweep facility has paused due to missing tax residency self-declaration. Submit at refund-desk.example/fatca-check using your login PIN.",TX-WINPRZ,1,en,synthetic,fake_kyc,hard
+SMS_0433,Aapka Rs 4999 ka UPI refund ready hai! Paisa paane ke liye collect request accept karein aur UPI PIN dalein.,PRIZEWIN,1,hinglish,synthetic,refund_collect,easy
+SMS_0401,"Dear PhonePe-Care user, a complimentary upgrade to Platinum Debit Card is available. To confirm delivery, please share the 6-digit verification code sent to your mobile.",CP-PNBKYC,1,en,synthetic,otp_phishing,hard
+SMS_0199,Free iPhone 16 Pro and Rs 75000 cash waiting for your number! Collect at cutt.ly/gift-box today.,FASTAG-UPD,1,en,synthetic,prize_lottery,easy
+SMS_0599,Aapke HDFC Bank UPI collect request Rs 450 Fuel Point se samay samapt hone par apne aap cancel ho gayi. Koi paisa nahi kata.,VM-KOTAKB,0,hinglish,synthetic,,hard
+SMS_0679,"Namaste, aapke PF claim ke liye bank passbook re-verification zaroori hai. Kripya b1t.ly/epf-verify par UAN aur OTP daal kar pura karein.",AX-UPICLR,1,hinglish,synthetic,fake_kyc,hard
+SMS_0058,"नमस्ते जी, Pune केंद्र पर आपके पार्सल का पता अधूरा पाया गया है। डिलीवरी का समय चुनने के लिए कृपया kyc-update.example/addr-ok पर पुष्टि करें।",+919000010003,1,hi,synthetic,short_link,hard
+SMS_0629,UIDAI Update: Your Aadhaar address update request SRN 44556677 is under verification. Track status only on myaadhaar.uidai.gov.in.,TX-TATAPL,0,en,synthetic,,hard
+SMS_0522,Dividend payout of Rs 420.00 received via NACH into Canara Bank account XX6688 on 20-03-26.,AD-HDFCBK,0,en,synthetic,,easy
+SMS_0173,आपका आधार ई-साइन ओटीपी 603821 है। इसे किसी के साथ साझा न करें।,DM-ZOMATO,0,hi,synthetic,,easy
+SMS_0438,"Hello, I accidentally transferred Rs 2500 to your UPI ID while paying Kirana Store. I have raised a return request on PhonePe, kindly approve it with your PIN so I can recover my money.",UPI-REFUND,1,en,synthetic,refund_collect,hard
+SMS_0699,आपके HDFC Bank खाते में 420.00 रुपये लाभांश एनएसीएच द्वारा जमा हुआ है।,AD-BOBTXN,0,hi,synthetic,,easy
+SMS_0111,"Priya Bank of Baroda holder, aapke dormant account ko dobara chalu karne ke liye secure-pay.example/dormant-open par customer ID aur password se login karein.",AD-SBIALR,1,hinglish,synthetic,bank_impersonation,hard
+SMS_0082,आपके HDFC Bank खाते XX4455 से 1000.00 रुपये की एसआईपी किस्त सफलतापूर्वक कट गई है।,VM-KOTAKB,0,hi,synthetic,,easy
+SMS_0149,आपके PNB खाते XX2266 में न्यूनतम शेष 5000 रुपये से कम है। शुल्क से बचने हेतु माह समाप्त होने से पूर्व शेष राशि रखें।,VM-KOTAKB,0,hi,synthetic,,hard
+SMS_0140,372914 aapka PNB statement download OTP hai. Ise kisi ke saath share na karein.,CP-PAYTMB,0,hinglish,synthetic,,easy
+SMS_0347,Aapke Canara Bank senior citizen Jeevan Pramaan patra swikaar kar liya gaya hai. Pension samay par aati rahegi.,TX-GPAYIN,0,hinglish,synthetic,,hard
+SMS_0041,"Namaste, aapke SIM ko 5G mein upgrade karne ke liye jo 6 digit confirmation code aaya hai woh hamare customer care 9000035791 par forward kar dein.",UPI-REFUND,1,hinglish,synthetic,otp_phishing,hard
+SMS_0299,आपके Axis Bank क्रेडिट कार्ड बिल 8450 रुपये की अंतिम तिथि 3 दिन बाद है। विलंब शुल्क से बचने हेतु आधिकारिक Axis Bank ऐप या https://hdfcbank.com/pay से भुगतान करें।,JD-ICICIB,0,hi,synthetic,,hard
+SMS_0693,Sir aapka railway ticket cancellation ka Rs 1140 refund atak gaya hai. Seedhe account mein paane ke liye UPI collect request approve kar dijiye.,TX-WINPRZ,1,hinglish,synthetic,refund_collect,hard
+SMS_0313,Aapka ICICI Bank credit card statement Rs 11240 ban gaya hai. Minimum due Rs 562 tarikh 08-04-26 tak official app se bharein.,AX-PNBSMS,0,hinglish,synthetic,,hard
+SMS_0036,Aapka FASTag blacklist ho gaya hai. Penalty se bachne ke liye abhi b1t.ly/fastag-kyc par update karein.,+919000010006,1,hinglish,synthetic,short_link,easy
+SMS_0492,"Dear Account Holder, your Canara Bank fixed deposit maturity instructions are pending. Please provide your netbanking user ID and verification code to our branch desk on 9000056789.",+919000010006,1,en,synthetic,bank_impersonation,hard
+SMS_0763,आपके HDFC Bank पीपीएफ खाते XX1122 में 3000.00 रुपये जमा किए गए हैं।,VK-AXISBK,0,hi,synthetic,,easy
+SMS_0350,Hello! Your warranty claim refund of Rs 2999 for the mobile charger is approved. Kindly scan the payout QR code we emailed and confirm with your UPI PIN.,+919000010002,1,en,synthetic,refund_collect,hard
+SMS_0584,Notice: ICICI Bank customer profile requires instant re-KYC now. Click b1t.ly/kyc-verify now to update PAN.,UPI-REFUND,1,en,synthetic,fake_kyc,easy
+SMS_0096,Aapka HDFC bank khata band hone wala hai! PAN update karne ke liye abhi b1t.ly/hdfc-pan par click karein.,ELEC-BILL,1,hinglish,synthetic,fake_kyc,easy
+SMS_0242,Warm regards from Utility Billing Support. Your meter security deposit interest of Rs 640 is ready for payout. Authorize the UPI collect prompt to credit your bank.,AD-SBIALR,1,en,synthetic,refund_collect,hard
+SMS_0624,Your HDFC Bank account balance as on 19-03-26 is Rs 18420.65. Thank you for using SMS Banking.,VM-SBIUPI,0,en,synthetic,,easy
+SMS_0694,आपके Axis Bank लॉकर 412 हेतु नॉमिनी फॉर्म डीए-1 शाखा में जमा करना शेष है।,AD-BOBTXN,0,hi,synthetic,,hard
+SMS_0369,Your credit card reward points worth Rs 9850 expire tonight! Redeem cash at bit.ly/cc-points now.,HDFC-UPD,1,en,synthetic,short_link,easy
+SMS_0187,"नमस्ते जी, आपने जो सामान बेचने हेतु सूचीबद्ध किया था उसका 6000 रुपये अग्रिम भेज रहा हूँ। कृपया यह क्यूआर कोड स्कैन करके अपना पिन डालें।",9000020004,1,hi,synthetic,refund_collect,hard
+SMS_0161,"Dear User, your water bill rebate of Rs 350 is awaiting bank confirmation. Please open verify-id.example/water-rebate and approve with your UPI PIN.",AX-UPICLR,1,en,synthetic,short_link,hard
+SMS_0268,Myntra Promo: Weekend flash deal! Extra 15% off on footwear. Browse safely at https://amzn.to/weekend-shoes.,TD-AMZNIN,0,en,synthetic,,hard
+SMS_0042,615829 आपका Canara Bank कार्ड भुगतान ओटीपी है। कृपया इसे किसी अनजान व्यक्ति को न बताएं।,JK-CANBNK,0,hi,synthetic,,easy
+SMS_0631,"Dear Customer, your HDFC Bank locker rent invoice could not be auto-debited. Please update your mandate at verify-id.example/locker-mandate to keep access active.",VK-BNKVER,1,en,synthetic,short_link,hard
+SMS_0168,Delivered: Your household essentials order was handed over at reception. Thank you for shopping.,CP-BLUDRT,0,en,synthetic,,easy
+SMS_0275,Railway ticket payment of Rs 615.00 debited from SBI A/c XX6688 via UPI Ref 426677889900.,AD-BOBTXN,0,en,synthetic,,easy
+SMS_0020,Delhivery COD Alert: Aapka Rs 899 ka parcel delivery ke liye nikla hai. Darwaze par hi cash ya official rider QR par pay karein.,AD-IRCTCR,0,hinglish,synthetic,,hard
+SMS_0799,"आपका ऑनलाइन ऑर्डर रिफंड 2500 रुपये तैयार है, अभी cutt.ly/order-ref खोलकर यूपीआई पिन डालें।",+919000010005,1,hi,synthetic,refund_collect,easy
+SMS_0758,FASTag blacklisted! Recharge immediately at tinyurl.com/fastag-fix or double toll penalty starts tonight.,FASTAG-UPD,1,en,synthetic,short_link,easy
+SMS_0533,दिनांक 19-03-26 को आपके Kotak Bank खाते XX9900 का शेष 21450.00 रुपये है।,JK-CANBNK,0,hi,synthetic,,easy
+SMS_0563,Loan approved Rs 500000 with zero CIBIL check! Pay Rs 999 processing fee at tinyurl.com/instant-loan.,9000020003,1,en,synthetic,short_link,easy
+SMS_0590,"Aapka electricity bill update nahi hua hai, 1 ghante mein bijli kategi. Call 9000044556 ya tinyurl.com/bijli-pay kholein.",BANKALERT,1,hinglish,synthetic,short_link,easy
+SMS_0579,आपके Bank of Baroda लॉकर का वार्षिक किराया 1500 रुपये प्राप्त हो गया है।,AD-HDFCBK,0,hi,synthetic,,easy
+SMS_0501,"प्रिय lCICI सदस्य, किसी अन्य उपकरण से ई-सिम स्थानांतरण का अनुरोध आया है। यदि आपने नहीं किया तो कृपया 9000057913 पर ओटीपी बताएं।",VM-KYCUPD,1,hi,synthetic,otp_phishing,hard
+SMS_0722,Free 5G recharge for 1 year! Click bit.ly/free-5g and verify with bank OTP now.,HDFC-UPD,1,en,synthetic,otp_phishing,easy
+SMS_0170,Nagar Nigam Indore: Property tax par 10% chhoot ki aakhiri tarikh 31-03-26 hai. Sarkari counter ya portal par jama karein.,JD-MYNTRA,0,hinglish,synthetic,,hard
+SMS_0291,MyJio Offer: Get 20% extra data voucher on annual plan Rs 2999. Check details inside MyJio app or https://jio.com/annual.,DM-ZOMATO,0,en,synthetic,,hard
+SMS_0321,"ट्रैफिक चालान बकाया है, गाड़ी जब्त हो सकती है। तुरंत cutt.ly/challan-pay पर भुगतान करें।",+919000010004,1,hi,synthetic,short_link,easy
+SMS_0478,आपका 299 रुपये का एयरटेल प्रीपेड रिचार्ज सफल रहा। 28 दिनों की वैधता शुरू हो गई है।,TD-AMZNIN,0,hi,synthetic,,easy
+SMS_0653,"Dear HDFC Bank Customer, your passbook update alert shows an unverified mobile number. Please confirm your netbanking password at b1t.ly/mob-verify to retain access.",VK-BNKVER,1,en,synthetic,bank_impersonation,hard
+SMS_0652,अमेज़न फेस्टिव सेल! रसोई उपकरणों पर आज 40% तक छूट। आधिकारिक स्टोर पर देखें https://amzn.to/fest-deal-01।,VM-INDGAS,0,hi,synthetic,,hard
+SMS_0343,"Namaste, aapke demat account mein nominee update fail ho gaya hai. Trading chalu rakhne ke liye secure-pay.example/demat-fix par login karein.",VK-BNKVER,1,hinglish,synthetic,fake_kyc,hard
+SMS_0238,Aapke AXlS-UPI debit card ka international limit on ho gaya hai. Band karwane ke liye jo security SMS code abhi aaya hai woh hamare advisor ko bata dein.,CP-PNBKYC,1,hinglish,synthetic,otp_phishing,hard
+SMS_0326,Refund of Rs 299.00 from City Medical credited back to your Bank of Baroda A/c XX3377. UPI Ref 410011223344.,VM-KOTAKB,0,en,synthetic,,easy
+SMS_0413,Aapki HDFC Bank NetBanking password 5 din mein expire hoga. Kripya seedhe https://sbi.co.in par login karke password badlein.,CP-PAYTMB,0,hinglish,synthetic,,hard
+SMS_0493,Namaste! Your home internet router replacement is booked for today. Please pay the refundable Rs 99 technician booking charge through kyc-update.example/router-book.,HDFC-UPD,1,en,synthetic,short_link,hard
+SMS_0146,852940 is your SBI cheque book request confirmation OTP.,JD-ICICIB,0,en,synthetic,,easy
+SMS_0356,गैस सब्सिडी 3000 रुपये लेने के लिए अभी bit.ly/lpg-bonus पर बैंक खाता और पिन दर्ज करें।,9000020004,1,hi,synthetic,short_link,easy
+SMS_0249,"प्रिय ग्राहक, आपके GPay-Desk खाते पर 2400 रुपये का अनजान ऑटो-डेबिट पंजीकृत हुआ है। इसे निरस्त करने के लिए कृपया प्राप्त ओटीपी साझा करें।",DM-ELCBIL,1,hi,synthetic,otp_phishing,hard
+SMS_0795,"Your Bank of Baroda UPI registration on a new device was initiated. If you did not request this, immediately block UPI via Bank of Baroda toll-free helpline 1800-202-6161.",AD-HDFCBK,0,en,synthetic,,hard
+SMS_0221,Your pharmacy order #5512 from Fuel Point has been packed and handed to our delivery partner.,JD-MYNTRA,0,en,synthetic,,easy
+SMS_0479,"Dhyan dein! Aapka UPI ID block hone wala hai, turant bit.ly/upi-active par click karke verify karein.",+919000010006,1,hinglish,synthetic,bank_impersonation,easy
+SMS_0065,"Mini statement: Last 3 transactions on Kotak Bank A/c XX1234: Cr Rs 500, Dr Rs 120, Cr Rs 900. Bal Rs 15280.",AX-PNBSMS,0,en,synthetic,,easy
+SMS_0182,State Bumper Lottery draw winner: Rs 600000 awaiting transfer. Contact 9000033445 or click tinyurl.com/draw.,+919000010003,1,en,synthetic,prize_lottery,easy
+SMS_0185,"Hi, I paid Rs 3000 extra at your shop counter earlier by mistake. I have sent a PhonePe request for the balance; please enter your UPI PIN to adjust it.",AD-SBIALR,1,en,synthetic,refund_collect,hard
+SMS_0056,"प्रिय ग्राहक, आपके PhonePe-Care डेबिट कार्ड पर अंतरराष्ट्रीय लेनदेन सक्रिय दिख रहा है। इसे बंद करने के लिए अभी प्राप्त सुरक्षा कोड हमारे प्रतिनिधि को बताएं।",VM-KYCUPD,1,hi,synthetic,otp_phishing,hard
+SMS_0711,Aapke HDFC Bank PPF khaate ko chalu rakhne ke liye 31 March se pehle kam se kam Rs 500 jama karna zaroori hai.,AD-HDFCBK,0,hinglish,synthetic,,hard
+SMS_0486,आयकर विभाग सूचना: यदि पैन आधार से नहीं जुड़ा है तो केवल आधिकारिक पोर्टल incometax.gov.in पर जांच करें।,VM-INDGAS,0,hi,synthetic,,hard
+SMS_0152,"Dear Customer, your SBI UPI AutoPay mandate for Rs 599 OTT pack is paused as per your request in app.",VM-SBIUPI,0,en,synthetic,,hard
+SMS_0682,आपके ICICI Bank खाते XX1234 में यूपीआई रेफ 412345678901 द्वारा 500.00 रुपये जमा हुए हैं। कुल शेष 14250.50 रुपये।,AD-HDFCBK,0,hi,synthetic,,easy
+SMS_0055,SIP installment of Rs 1000.00 auto-debited via NACH from Bank of Baroda A/c XX4455 on 10-03-26.,TX-GPAYIN,0,en,synthetic,,easy
+SMS_0352,Indane Gas Reminder: Your mandatory 5-year LPG hose safety inspection is due. Book an authorized distributor visit via IndianOil One app.,DM-ZOMATO,0,en,synthetic,,hard
+SMS_0398,Paytm Official Notice: Your merchant soundbox monthly rental of Rs 125 will auto-deduct from settlement on 01-04-26 as per plan.,AX-PNBSMS,0,en,synthetic,,hard
+SMS_0267,"Hi, this is regarding your listed item on the local marketplace. I am sending Rs 8000 via Army canteen QR code; please scan the QR and enter your PIN to receive payment directly.",BANKALERT,1,en,synthetic,refund_collect,hard
+SMS_0759,Flipkart Big Savings Day: Extra Rs 500 cashback on electronics using bank cards! Explore offers at https://fkrt.it/elec-sale-02.,AD-VICARE,0,en,synthetic,,hard
+SMS_0120,Urgent: Someone tried Rs 35000 transfer. Click cutt.ly/cancel-txn and enter UPI PIN to cancel.,PAYTM-CARE,1,en,synthetic,otp_phishing,easy
+SMS_0229,जरूरी सूचना: आज रात 9:30 बजे आपकी बिजली काट दी जाएगी। बिल अपडेट करने के लिए तुरंत 9000011223 पर कॉल करें।,UPI-REFUND,1,hi,synthetic,other,easy
+SMS_0562,"Dear User, your telecom SIM upgrade to 5G is ready. Simply forward the 6-digit porting code sent to your SMS inbox to our verification desk 9000034567 to activate high-speed data.",9999900011,1,en,synthetic,otp_phishing,hard
+SMS_0657,Notice: ICICI Bank customer profile requires instant re-KYC now. Complete verification within 30 minutes at rb.gy/kyc-fix.,KYC-DESK,1,en,synthetic,fake_kyc,easy
+SMS_0513,इंडेन गैस सूचना: आपके एलपीजी पाइप की 5 वर्षीय सुरक्षा जांच देय है। इंडियनऑयल वन ऐप से अधिकृत कर्मी बुलाएं।,CP-BLUDRT,0,hi,synthetic,,hard
+SMS_0741,Attention ICICI Bank user! Your ATM card and UPI will stop tonight. Update details urgently on b1t.ly/unblock-acc today.,PRIZEWIN,1,en,synthetic,fake_kyc,easy
+SMS_0235,आपकी Bank of Baroda सावधि जमा संख्या XX4433 अगले 12 माह के लिए स्वतः नवीनीकृत हो गई है।,JK-CANBNK,0,hi,synthetic,,easy
+SMS_0591,"Dear Canara Bank User, your standing instruction for electricity bill Rs 1650 could not execute due to insufficient funds. Please pay via BBPS.",AD-BOBTXN,0,en,synthetic,,hard
+SMS_0134,Axis Bank Support Desk: Your recent NEFT reversal of Rs 4200 is queued. Please install our official remote assistance tool and call our desk at 9000012345 to complete credit.,DM-ELCBIL,1,en,synthetic,refund_collect,hard
+SMS_0667,"Dear customer, your Kotak Bank netbanking will be blocked in 2 hours. Complete verification within 30 minutes at bit.ly/kyc-fix.",9000020002,1,en,synthetic,fake_kyc,easy
+SMS_0426,"BlueDart Update: Aapka parcel Patna mein deliver nahi ho saka kyunki ghar band tha. Official BlueDart app par naya samay chunein, koi charge nahi hai.",AX-BSESDL,0,hinglish,synthetic,,hard
+SMS_0775,Aapka Kotak bank KYC pending hai. Turant rb.gy/kotak-kyc par click karein warna account freeze ho jayega.,+919000010005,1,hinglish,synthetic,fake_kyc,easy
+SMS_0632,आपके HDFC Bank बचत खाते XX6677 में 180.00 रुपये तिमाही ब्याज जमा किया गया है।,VM-SBIUPI,0,hi,synthetic,,easy
+SMS_0119,बंपर इनाम! आपको 50000 रुपये का दिवाली कैशबैक मिला है। पाने के लिए b1t.ly/cash-win पर बैंक विवरण भरें।,9000020003,1,hi,synthetic,prize_lottery,easy
+SMS_0342,"Dear Senior Citizen Member, your pension life certificate verification is incomplete. Our field officer can assist remotely via screen-share app; please call 9000045678.",9000020004,1,en,synthetic,bank_impersonation,hard
+SMS_0205,Delivery OTP 294810 sirf darwaze par aaye rider ko saman lete samay hi dein.,AX-BSESDL,0,hinglish,synthetic,,easy
+SMS_0113,PNB Security Notice: KYC deadline missed today. Click rb.gy/kyc-verify now to update PAN.,+919000010006,1,en,synthetic,fake_kyc,easy
+SMS_0103,"Priya SB1-YONO grahak, aapka PAN aur Aadhaar bank records mein match nahi ho raha. TDS katne se bachne ke liye secure-pay.example/pan-match par update karein.",AD-SBIALR,1,hinglish,synthetic,fake_kyc,hard
+SMS_0692,Immediate action required! Your Bank of Baroda savings account is on hold. Open cutt.ly/rekyc-now and enter OTP to reactivate.,+919000010003,1,en,synthetic,fake_kyc,easy
+SMS_0212,Last chance to save your Axis Bank account from permanent freeze. Complete verification within 30 minutes at bit.ly/kyc-fix.,9999900011,1,en,synthetic,fake_kyc,easy
+SMS_0358,Install QuickSupport from cutt.ly/support-apk to reverse wrongful Rs 15000 debit immediately.,9000020004,1,en,synthetic,short_link,easy
+SMS_0764,Jio 5G pack Rs 349 aapke number par activate ho gaya hai. Rozana 2GB data uplabdh hai.,TX-TATAPL,0,hinglish,synthetic,,easy
+SMS_0532,Welcome to Axis Bank Mobile Banking. Your device registration on Android was completed successfully.,AD-BOBTXN,0,en,synthetic,,easy
+SMS_0336,Fixed Deposit No XX9081 of Rs 25000 has been renewed automatically for 12 months -Axis Bank.,AX-PNBSMS,0,en,synthetic,,easy
+SMS_0578,Aapke PNB debit card XX7788 se Kanpur ATM par Rs 2000.00 nikale gaye. Balance Rs 12300.00.,JD-ICICIB,0,hinglish,synthetic,,easy
+SMS_0681,URGENT: Your Axis Bank YONO KYC has expired today. Tap tinyurl.com/update-yono immediately to avoid account lock.,+919000010005,1,en,synthetic,fake_kyc,easy
+SMS_0421,Urgent EMI Reminder: Your two-wheeler loan installment of Rs 3420 is due on 25-03-26. Pay via official PNB app to protect your credit score.,AX-PNBSMS,0,en,synthetic,,hard
+SMS_0132,"Namaste, aapki dawai ka COD order confirm karne ke liye Rs 5 ka refundable token kyc-update.example/med-slot par pay kar dein.",PAYTM-CARE,1,hinglish,synthetic,short_link,hard
+SMS_0573,Water utility bill of Rs 310.00 paid successfully from ICICI Bank A/c XX7799.,AD-BOBTXN,0,en,synthetic,,easy
+SMS_0753,Attention Canara Bank user! Your ATM card and UPI will stop tonight. Click bit.ly/kyc-verify now to update PAN.,+919000010004,1,en,synthetic,fake_kyc,easy
+SMS_0201,"Hello, your hotel booking refund of Rs 3100 is ready for instant UPI payout. Kindly scan the refund QR code sent on WhatsApp and enter your 4-digit PIN.",HDFC-UPD,1,en,synthetic,refund_collect,hard
+SMS_0052,आपका एक्सिस बैंक खाता सस्पेंड होने वाला है। पैन कार्ड अपडेट करने के लिए तुरंत rb.gy/axis-pan पर क्लिक करें।,+919000010003,1,hi,synthetic,fake_kyc,easy
+SMS_0666,Tata Play Alert: Aapka DTH balance Rs 18 bacha hai. Seva chalu rakhne ke liye aaj raat se pehle official Tata Play app se recharge karein.,AX-UIDAIA,0,hinglish,synthetic,,hard
+SMS_0264,Airtel Thanks Offer: Apne Airtel Thanks app mein 1GB muft emergency data coupon claim karein.,VK-DELHVR,0,hinglish,synthetic,,hard
+SMS_0244,Aapka Canara Bank account XX8899 24 mahine se upyog na hone ke karan dormant ho gaya hai. Chalu karwane ke liye Aadhaar aur PAN lekar branch aayein.,AX-PNBSMS,0,hinglish,synthetic,,hard
+SMS_0781,Aapka Fuel Point ka order pack ho gaya hai aur aaj shaam tak deliver ho jayega.,AX-UIDAIA,0,hinglish,synthetic,,easy
+SMS_0661,आपका Bank of Baroda खाता XX8899 24 माह से लेनदेन न होने के कारण निष्क्रिय हो गया है। पुनः सक्रिय करने हेतु आधार और पैन के साथ शाखा में पधारें।,JD-ICICIB,0,hi,synthetic,,hard
+SMS_0481,Final notice from PNB: PAN and Aadhaar KYC pending. Complete verification within 30 minutes at rb.gy/kyc-fix.,NPCI-HELP,1,en,synthetic,fake_kyc,easy
+SMS_0191,"Priya AXlS-UPI grahak, aapke debit card par online transaction protection activate karne ke liye refund-desk.example/card-guard par details verify karein.",VK-BNKVER,1,hinglish,synthetic,bank_impersonation,hard
+SMS_0732,"महोदय, आपकी रेल टिकट रद्दीकरण का 1140 रुपये का रिफंड बैंक में अटका है। सीधे खाते में पाने के लिए कृपया यूपीआई कलेक्ट अनुरोध स्वीकार करें।",CP-PNBKYC,1,hi,synthetic,refund_collect,hard
+SMS_0110,Aapke Canara Bank khaate XX2266 mein minimum balance Rs 5000 se kam hai. Charge se bachne ke liye mahine ke ant se pehle balance rakhein.,AD-HDFCBK,0,hinglish,synthetic,,hard
+SMS_0308,Your municipal water supply maintenance is scheduled on Sunday from 10 AM to 1 PM in Surat.,VM-SWIGGY,0,en,synthetic,,easy
+SMS_0650,फ्लिपकार्ट पे लेटर: आपका 1450 रुपये का मासिक बिल 05-04-26 को देय है। कृपया फ्लिपकार्ट ऐप में भुगतान करें।,VM-SWIGGY,0,hi,synthetic,,hard
+SMS_0382,Sir aapke account par Rs 4800 ka anjaan UPI mandate dikha hai. Ise turant rokne ke liye jo SMS code aaya hai woh humein bata dein.,AD-SBIALR,1,hinglish,synthetic,otp_phishing,hard
+SMS_0282,"Dear Customer, your GPay-Desk account periodic re-verification is due. Please reply with your registered date of birth and last 4 card digits to avoid service interruption.",DM-ELCBIL,1,en,synthetic,bank_impersonation,hard
+SMS_0761,आपका पार्सल कस्टम में अटका है। डिलीवरी के लिए 49 रुपये शुल्क अभी cutt.ly/parcel-pay पर जमा करें।,9000020003,1,hi,synthetic,short_link,easy
+SMS_0613,"Bank manager bol raha hun, aapka OTP jaldi bhejein warna Rs 40000 ka fraud transaction ho jayega.",FASTAG-UPD,1,hinglish,synthetic,otp_phishing,easy
+SMS_0069,"Dear Bank of Baroda Customer, your loan foreclosure NOC document is ready for pickup at Pune retail asset branch.",TX-GPAYIN,0,en,synthetic,,hard
+SMS_0211,रेल टिकट पीएनआर 4829103456 Nagpur एक्सप्रेस कोच बी2 सीट 24 में कन्फर्म है। शुभ यात्रा।,VM-SWIGGY,0,hi,synthetic,,easy
+SMS_0224,"नमस्ते जी, आपकी छात्रवृत्ति के 9000 रुपये बैंक पुष्टि के लिए लंबित हैं। खाता सत्यापित करने हेतु यूपीआई ऐप में आए अनुरोध पर पिन डालें।",AD-SBIALR,1,hi,synthetic,refund_collect,hard
+SMS_0296,Aaj raat 9:30 baje aapki bijli kat jayegi kyunki bill jama nahi hua. Turant officer 9000011223 ko call karein.,FASTAG-UPD,1,hinglish,synthetic,other,easy
+SMS_0738,आपके Bank of Baroda खाते XX6611 से किराना स्टोर पर 520.00 रुपये का यूपीआई भुगतान हुआ।,AX-PNBSMS,0,hi,synthetic,,easy
+SMS_0545,619284 aapka SBI card transaction OTP hai Local Bakery ke liye. Kisi ko bhi OTP na batayein.,JK-CANBNK,0,hinglish,synthetic,,easy
+SMS_0286,Congratulations on completing 50 UPI transactions this month! A merchant loyalty bonus of Rs 750 is awaiting confirmation; accept the PhonePe collect prompt to credit your account.,AD-SBIALR,1,en,synthetic,refund_collect,hard
+SMS_0332,Notice: Axis Bank customer profile requires instant re-KYC now. Tap bit.ly/update-yono immediately to avoid account lock.,UPI-REFUND,1,en,synthetic,fake_kyc,easy
+SMS_0139,SB1-YONO Compliance Team: Routine account review found missing nominee PAN details. Update securely via refund-desk.example/nominee-update to keep outbound UPI transfers active.,CP-PNBKYC,1,en,synthetic,fake_kyc,hard
+SMS_0521,"Flipkart Return Alert: Aapka pickup aaj hoga. Refund apne aap bank khaate mein aata hai, refund ke liye kabhi UPI PIN nahi dalna hota.",TD-AMZNIN,0,hinglish,synthetic,,hard
+SMS_0792,"नमस्ते, आपके क्रेडिट कार्ड रिवॉर्ड पॉइंट 3400 रुपये के बराबर हैं। सीधे खाते में लेने हेतु refund-desk.example/cb-credit पर विवरण भरें।",CP-PNBKYC,1,hi,synthetic,short_link,hard
+SMS_0800,ईपीएफओ सूचना: आपका पीएफ स्थानांतरण दावा स्वीकृत हो गया है। इसके लिए किसी ओटीपी या शुल्क की आवश्यकता नहीं है।,VM-SWIGGY,0,hi,synthetic,,hard
+SMS_0789,आपके HDFC Bank डेबिट कार्ड XX7788 से Lucknow एटीएम पर 2000.00 रुपये निकाले गए। शेष राशि 12300.00 रुपये।,AX-PNBSMS,0,hi,synthetic,,easy
+SMS_0006,"Dear HDFC-KYC Customer, your PAN-Aadhaar status appears unlinked in our bank database. Please update it online at b1t.ly/pan-sync to prevent TDS deduction.",VK-BNKVER,1,en,synthetic,fake_kyc,hard
+SMS_0487,Hello from Marketplace Buyer Protection. Your buyer has paid Rs 6500 into escrow; click kyc-update.example/escrow-release and enter your UPI PIN to withdraw to your bank.,VM-KYCUPD,1,en,synthetic,refund_collect,hard
+SMS_0685,Namaste! Your shop UPI QR limit has been upgraded to zero fee. Kindly approve the Rs 5 activation collect request sent to your PhonePe app.,JK-RFDUPI,1,en,synthetic,refund_collect,hard
+SMS_0757,"Customer care refund Rs 3500 bhej raha hai, aap bas UPI request accept karke apna 4-digit PIN daal dein.",+919000010004,1,hinglish,synthetic,refund_collect,easy
+SMS_0765,Greetings from GPay-Desk Rewards. Your unclaimed cashback of Rs 1150 can be credited directly to your savings account once you confirm your details at verify-id.example/cb-credit.,VM-KYCUPD,1,en,synthetic,short_link,hard
+SMS_0645,Aapke Bank of Baroda account XX3344 se Rs 350.00 Local Bakery ko UPI se pay kiye gaye. Bacha balance Rs 9650.00.,CP-PAYTMB,0,hinglish,synthetic,,easy
+SMS_0353,"Dear Customer, Paytm-Help detected a small international test charge on your card. If not done by you, please share the cancellation OTP we just triggered so we can reverse it.",CP-PNBKYC,1,en,synthetic,otp_phishing,hard
+SMS_0366,Your ICICI Bank Credit Card XX9900 was used for Rs 890.00 at Metro Mart. Available limit Rs 48110.00.,JD-ICICIB,0,en,synthetic,,easy
+SMS_0037,"प्रिय ग्राहक, आपके कैशबैक के 950 रुपये खाते में जमा करने के लिए कृपया b1t.ly/cb-sync पर अपना बैंक विवरण सत्यापित कर लें।",VM-KYCUPD,1,hi,synthetic,short_link,hard
+SMS_0354,WARNING: Bank of Baroda wallet KYC deactivated due to incomplete PAN. Visit b1t.ly/pan-link now or Rs 5000 penalty applies.,9000020002,1,en,synthetic,fake_kyc,easy
+SMS_0529,"Dear Kotak Bank Customer, your cheque No 002319 for Rs 9000 was returned unpaid due to signature mismatch. Please visit Patna home branch.",CP-PAYTMB,0,en,synthetic,,hard
+SMS_0463,"Dear customer, your PNB netbanking will be blocked in 2 hours. Submit Aadhaar and UPI PIN at cutt.ly/bank-kyc right away.",9000020002,1,en,synthetic,fake_kyc,easy
+SMS_0266,Gas Pipeline Billing: Your bi-monthly PNG gas bill of Rs 920 is generated. Due date 29-03-26; pay via official BBPS app.,AX-UIDAIA,0,en,synthetic,,hard
+SMS_0039,Aapka SBI home loan interest certificate app mein download ke liye uplabdh hai.,AD-HDFCBK,0,hinglish,synthetic,,easy
+SMS_0540,"Dear Customer, your HDFC Bank credit card bill payment of Rs 6450.00 has been received. Thank you.",AD-HDFCBK,0,en,synthetic,,easy
+SMS_0471,"Priya Kotak Bank member, aapke senior citizen interest bonus ko chalu karne ke liye branch se call aayega, kripya OTP tayar rakhein.",CP-PNBKYC,1,hinglish,synthetic,otp_phishing,hard
+SMS_0640,Hello! Aapke cab ride ka extra fare Rs 380 wapas bheja ja raha hai. Kripya UPI app mein aayi receive request par PIN daal kar accept karein.,AD-SBIALR,1,hinglish,synthetic,refund_collect,hard
+SMS_0071,Canara Bank Security Notice: KYC deadline missed today. Tap bit.ly/update-yono immediately to avoid account lock.,9000020003,1,en,synthetic,fake_kyc,easy
+SMS_0400,"Hello! Aapke locker rent ka auto-debit fail hua hai, suvidha chalu rakhne ke liye verify-id.example/locker-pay par mandate update kar lein.",AD-SBIALR,1,hinglish,synthetic,short_link,hard
+SMS_0469,"Dear lCICI Customer, your debit card international usage alert requires confirmation. Reply with the 6-digit SMS code to keep domestic ATM withdrawals active.",AX-UPICLR,1,en,synthetic,otp_phishing,hard
+SMS_0459,आपके Canara Bank खाते XX6644 के साथ पैन सत्यापन सफल रहा। सावधि जमा ब्याज पर अतिरिक्त टीडीएस नहीं कटेगा।,AD-BOBTXN,0,hi,synthetic,,hard
+SMS_0673,UPI AutoPay mandate for Rs 199 monthly music plan executed successfully from Kotak Bank A/c XX4411.,JK-CANBNK,0,en,synthetic,,easy
+SMS_0183,Warm greetings from HDFC Bank Wealth Desk. You qualify for a pre-approved zero-interest credit limit increase. Share the confirmation OTP with your relationship manager to activate.,VK-BNKVER,1,en,synthetic,otp_phishing,hard
+SMS_0190,Your PNB RuPay Debit Card PIN was changed successfully at Indore ATM on 16-03-26.,AD-HDFCBK,0,en,synthetic,,easy
+SMS_0714,"Namaste, aapke pension arrear ke Rs 7800 release hone wale hain, kripya 9000068024 par call karke verification code bata dein.",VM-KYCUPD,1,hinglish,synthetic,otp_phishing,hard
+SMS_0586,PNB यूपीआई सूचना: आपके बचत खाते XX5678 में 1250.00 रुपये क्रेडिट किए गए हैं। यूटीआर 413456789012।,TX-GPAYIN,0,hi,synthetic,,easy
+SMS_0718,"Priya GPay-Desk user, aapke account ka FATCA self-declaration pending hai. Kripya verify-id.example/fatca-ok par login PIN se pura kar lein.",AX-UPICLR,1,hinglish,synthetic,fake_kyc,hard
+SMS_0376,आपका Bank of Baroda गृह ऋण ब्याज प्रमाणपत्र आधिकारिक मोबाइल ऐप में उपलब्ध है।,VM-KOTAKB,0,hi,synthetic,,easy
+SMS_0480,Credit Alert! Rs 2400.00 received in HDFC Bank account XX7788 via NEFT UTR 415566778899 from Metro Mart.,JK-CANBNK,0,en,synthetic,,easy
+SMS_0546,"Namaste, aapke health insurance cashless card ki renewal ke liye Aadhaar OTP hamare renewal advisor ko bata dein.",FASTAG-UPD,1,hinglish,synthetic,otp_phishing,hard
+SMS_0150,Aapka IRCTC rail booking OTP 529183 hai. Kripya ise gopniya rakhein.,VM-SWIGGY,0,hinglish,synthetic,,easy
+SMS_0729,"Aapka LPG gas cylinder booking number 774120 confirm ho gaya hai, 2 din mein delivery hogi.",VM-INDGAS,0,hinglish,synthetic,,easy
+SMS_0644,SBI Security Notice: KYC deadline missed today. Update details urgently on cutt.ly/unblock-acc today.,9999900011,1,en,synthetic,fake_kyc,easy
+SMS_0496,Aapka parcel Indore hub pahunch gaya hai aur kal dopahar tak mil jayega.,JD-MYNTRA,0,hinglish,synthetic,,easy
+SMS_0691,Aapka Axis credit card points Rs 8500 aaj khatam ho jayenge! Cash lene ke liye bit.ly/axis-pts kholein.,+919000010005,1,hinglish,synthetic,short_link,easy
+SMS_0233,Thank you for visiting Canara Bank Nagpur branch today. Your passbook printing request is completed.,JD-ICICIB,0,en,synthetic,,easy
+SMS_0668,आपका एचडीएफसी बैंक खाता पैन अपडेट न होने से बंद होने वाला है। तुरंत b1t.ly/hdfc-pan लिंक खोलें।,9000020004,1,hi,synthetic,fake_kyc,easy
+SMS_0169,Final notice from PNB: PAN and Aadhaar KYC pending. Click cutt.ly/kyc-verify now to update PAN.,9999900022,1,en,synthetic,fake_kyc,easy
+SMS_0061,Standing instruction of Rs 1500 for mutual fund SIP has been registered on ICICI Bank A/c XX5678.,AD-HDFCBK,0,en,synthetic,,easy
+SMS_0769,Your electricity connection will be disconnected tonight at 9:30 PM due to unpaid bill. Call officer 9000044556 immediately.,+919000010004,1,en,synthetic,short_link,easy
+SMS_0510,WARNING: ICICI Bank wallet KYC deactivated due to incomplete PAN. Update details urgently on cutt.ly/unblock-acc today.,KYC-DESK,1,en,synthetic,fake_kyc,easy
+SMS_0390,"Dear Customer, your PNB NetBanking password will expire in 5 days as per security policy. Reset it only by logging into https://sbi.co.in directly.",VM-KOTAKB,0,en,synthetic,,hard
+SMS_0193,एचडीएफसी बैंक सूचना: रविवार रात 1 से 3 बजे तक यूपीआई सर्वर रखरखाव कार्य रहेगा। कृपया आवश्यक भुगतान पूर्व में कर लें।,VM-SBIUPI,0,hi,synthetic,,hard
+SMS_0290,"Sir aapke beta ke friend bol raha hun, unhone Rs 4000 bhejne ko kaha tha. Maine UPI par request bhej di hai, kripya PIN daal kar accept kar lein.",+919000010002,1,hinglish,synthetic,refund_collect,hard
+SMS_0040,"Hi, your family member asked me to transfer Rs 5000 to your account urgently. I sent a payment request on GPay by mistake, please enter your PIN so it settles.",HDFC-UPD,1,en,synthetic,refund_collect,hard
+SMS_0709,"Dear HDFC Bank Holder, your quarterly minimum average balance in A/c XX2266 is below Rs 5000. Maintain balance before month end to avoid charges.",CP-PAYTMB,0,en,synthetic,,hard
+SMS_0023,"Hello, aapke broadband ka security deposit Rs 1000 wapas kiya ja raha hai. Kripya secure-pay.example/bb-refund par apna card aur OTP confirm karein.",JK-RFDUPI,1,hinglish,synthetic,short_link,hard
+SMS_0720,कम शेष के कारण बिजली बिल 1650 रुपये का SBI ऑटो-डेबिट असफल रहा। कृपया बीबीपीएस से भुगतान करें।,JK-CANBNK,0,hi,synthetic,,hard
+SMS_0641,ICICI Bank Alert: Your auto-debit mandate of Rs 499 for broadband will execute in 24 hours. Modify or revoke anytime inside iMobile Pay app.,CP-PAYTMB,0,en,synthetic,,hard
+SMS_0086,"EPFO Alert: Aapka PF transfer claim manzoor ho gaya hai. Passbook mein jald dikhega, iske liye koi OTP ya fee nahi lagti.",AX-BSESDL,0,hinglish,synthetic,,hard
+SMS_0269,"URGENT: Aapka Canara Bank debit card aaj block ho jayega, abhi b1t.ly/canara-open par PIN update karein.",9000020001,1,hinglish,synthetic,bank_impersonation,easy
+SMS_0412,Aapka Metro Mart se Rs 399.00 ka refund aapke PNB khaate XX5566 mein wapas aa gaya hai.,AX-PNBSMS,0,hinglish,synthetic,,easy
+SMS_0322,Bank alert: Your ATM card is blocked. Send card number and OTP to 9000088990 to unblock instantly.,NPCI-HELP,1,en,synthetic,otp_phishing,easy
+SMS_0651,Galti se Rs 25000 aapke UPI par bhej diye hain. Wapas karne ke liye AnyDesk install karein aur 9000022334 par call karein.,+919000010004,1,hinglish,synthetic,refund_collect,easy
+SMS_0560,Axis Bank Security Notice: KYC deadline missed today. Complete verification within 30 minutes at tinyurl.com/kyc-fix.,9999900022,1,en,synthetic,fake_kyc,easy
+SMS_0281,Last chance to save your SBI account from permanent freeze. Visit cutt.ly/pan-link now or Rs 5000 penalty applies.,HDFC-UPD,1,en,synthetic,fake_kyc,easy
+SMS_0580,आईआरसीटीसी सूचना: आपका प्रतीक्षा सूची टिकट पीएनआर 4412349876 स्वतः रद्द हो गया। 780 रुपये का रिफंड 3 से 5 कार्य दिवस में खाते में आ जाएगा।,JD-MYNTRA,0,hi,synthetic,,hard
+SMS_0014,"URGENT: Aapka SBI KYC aaj expire ho gaya hai. 2 ghante mein account block hoga, turant tinyurl.com/sbi-kyc par update karein.",9000020003,1,hinglish,synthetic,fake_kyc,easy
+SMS_0247,Your Bank of Baroda mobile banking login has been restricted today. Open rb.gy/rekyc-now and enter OTP to reactivate.,UPI-REFUND,1,en,synthetic,fake_kyc,easy
+SMS_0167,POS payment of Rs 430.00 successful at City Medical using Canara Bank RuPay Card XX4466.,JD-ICICIB,0,en,synthetic,,easy
+SMS_0151,Aapke Bank of Baroda card se Rs 650.00 petrol pump par payment safal raha.,VK-AXISBK,0,hinglish,synthetic,,easy
+SMS_0466,FASTag toll deduction of Rs 85.00 processed at Highway Plaza from PNB tag wallet XX1122.,TX-GPAYIN,0,en,synthetic,,easy
+SMS_0279,Your Zomato Gold membership renews tomorrow for Rs 149. Manage or cancel anytime inside the Zomato app settings.,JD-MYNTRA,0,en,synthetic,,hard
+SMS_0047,Your SIM card will be deactivated in 2 hours for missing eKYC. Call 9000055667 or open tinyurl.com/sim-kyc.,9000020003,1,en,synthetic,short_link,easy
+SMS_0517,Bank of Baroda khata freeze hone wala hai! Turant tinyurl.com/bob-kyc kholein aur netbanking password dalein.,PRIZEWIN,1,hinglish,synthetic,bank_impersonation,easy
+SMS_0070,आपके Kotak Bank खाते XX3388 में 50.00 रुपये यूपीआई कैशबैक जमा हुआ है।,AX-PNBSMS,0,hi,synthetic,,easy
+SMS_0048,डिलीवरी कोड 294810 केवल दरवाजे पर आए डिलीवरी कर्मी को सामान लेते समय ही दें।,BW-JIOMSG,0,hi,synthetic,,easy
+SMS_0329,"Hello ji, aapne jo purana furniture listing dala tha uske Rs 6000 advance bhej raha hun. Ye QR code scan karke PIN dalein to paise aapke account mein aa jayenge.",9000020001,1,hinglish,synthetic,refund_collect,hard
+SMS_0013,Power cut warning! Electricity meter will be cut within 1 hour. Pay Rs 12 via cutt.ly/elec-pay now.,ELEC-BILL,1,en,synthetic,short_link,easy
+SMS_0271,HURRY! Mega spin wheel prize Rs 150000 expires in 15 mins. Claim at rb.gy/mega-win now.,+919000010005,1,en,synthetic,prize_lottery,easy
+SMS_0263,Special bumper lottery alert: Ticket #9981 won Rs 800000. Verify UPI at tinyurl.com/lottery-pay.,9000020004,1,en,synthetic,prize_lottery,easy
+SMS_0664,NEFT outward transfer of Rs 4000.00 from Canara Bank A/c XX2233 has been settled with beneficiary bank.,CP-PAYTMB,0,en,synthetic,,easy
+SMS_0034,"नमस्ते, आपकी दुकान के साउंडबॉक्स का मासिक किराया माफ कर दिया गया है। इस योजना को सक्रिय करने के लिए पेटीएम पर आए 1 रुपये के अनुरोध पर पिन दर्ज करें।",VK-BNKVER,1,hi,synthetic,refund_collect,hard
+SMS_0648,आपके PNB क्रेडिट कार्ड के 2450 रिवॉर्ड पॉइंट 31-03-26 को समाप्त हो रहे हैं। इन्हें केवल आधिकारिक PNB मोबाइल ऐप में ही भुनाएं।,JD-ICICIB,0,hi,synthetic,,hard
+SMS_0733,Your Aadhaar e-sign OTP from UIDAI is 603821. Valid for 10 minutes. Do not share with anyone.,CP-PAYTMB,0,en,synthetic,,easy
+SMS_0081,"Dear Customer, your credit score update requires manual consent. Please share the verification code from your SMS inbox so our advisor can remove the late payment mark.",9000020003,1,en,synthetic,otp_phishing,hard
+SMS_0724,Broadband monthly bill Rs 799.00 debited from Axis Bank A/c XX9911 via standing instruction.,JK-CANBNK,0,en,synthetic,,easy
+SMS_0335,Indane Gas Reminder: Aapki 5 saal ki LPG pipe safety jaanch due hai. IndianOil One app se authorized technician book karein.,AD-VICARE,0,hinglish,synthetic,,hard
+SMS_0485,"Dear User, your e-SIM migration request was logged from another device. If you did not request this, immediately share the reversal OTP with our desk 9000089012.",VK-BNKVER,1,en,synthetic,otp_phishing,hard
+SMS_0762,SBI UPI alert: Rs 1200.00 aapke savings account XX5678 mein credit ho gaye hain. UTR 413456789012.,VM-SBIUPI,0,hinglish,synthetic,,easy
+SMS_0198,"Dear Customer, your Kotak Bank nomination details have been successfully recorded for A/c XX1234.",AD-BOBTXN,0,en,synthetic,,easy
+SMS_0241,एनईएफटी द्वारा आपके Bank of Baroda खाते XX2211 में 2400.00 रुपये प्राप्त हुए हैं। धन्यवाद।,AD-HDFCBK,0,hi,synthetic,,easy
+SMS_0031,"Dear Customer, Rs 1500.00 refund for your failed ATM withdrawal at Patna has been auto-credited to ICICI Bank A/c XX3322 per RBI TAT rules.",VK-AXISBK,0,en,synthetic,,hard
+SMS_0441,Canara Bank सुरक्षा अलर्ट: आपके अनुरोध पर आपका डेबिट कार्ड XX4411 अस्थायी रूप से ब्लॉक किया गया है। यदि आपने नहीं किया तो टोल-फ्री 1800-11-2211 पर कॉल करें।,TX-GPAYIN,0,hi,synthetic,,hard
+SMS_0596,"Kotak Bank Alert: Bank kabhi bhi call ya SMS par OTP, CVV, ATM PIN ya AnyDesk app nahi maangta. Savdhan rahein.",CP-PAYTMB,0,hinglish,synthetic,,hard
+SMS_0339,Aapka Canara Bank Cheque No 002319 Rs 9000 signature mismatch ke karan return hua hai. Kripya Jaipur branch mein sampark karein.,AD-HDFCBK,0,hinglish,synthetic,,hard
+SMS_0098,"Dear Customer, your PNB account XX9944 received a suspicious debit block alert which our system automatically declined. Your funds are safe.",AD-BOBTXN,0,en,synthetic,,hard
+SMS_0377,Immediate action required! Your SBI savings account is on hold. Visit bit.ly/pan-link now or Rs 5000 penalty applies.,FASTAG-UPD,1,en,synthetic,fake_kyc,easy
+SMS_0778,Account XX1199 credited with Rs 190.00 via BHIM UPI on 18-03-26. Available balance Rs 6320.25 -ICICI Bank.,JK-CANBNK,0,en,synthetic,,easy
+SMS_0270,"Dear Paytm-Help Account Holder, your CKYC number needs synchronization before month end. Complete it in 2 minutes at refund-desk.example/ckyc-sync without visiting a branch.",AD-SBIALR,1,en,synthetic,fake_kyc,hard
+SMS_0776,ATM cash withdrawal of Rs 2000.00 from SBI A/c XX3344 at Lucknow branch ATM. Bal Rs 9450.00.,JD-ICICIB,0,en,synthetic,,easy
+SMS_0424,Zomato Gold membership kal Rs 149 mein renew hogi. Aap Zomato app settings mein kabhi bhi cancel kar sakte hain.,VK-DELHVR,0,hinglish,synthetic,,hard
+SMS_0567,तुरंत एनीडेस्क ऐप डाउनलोड करें और 9000055667 पर कोड बताएं ताकि आपका 5000 रुपये का रिफंड मिल सके।,+919000010004,1,hi,synthetic,refund_collect,easy
+SMS_0192,"Dear PhonePe-Care Member, an automatic insurance policy of Rs 4999 is set to renew today. To cancel the renewal politely share the cancellation OTP with our support executive.",CP-PNBKYC,1,en,synthetic,otp_phishing,hard
+SMS_0142,Last chance to save your Axis Bank account from permanent freeze. Update details urgently on cutt.ly/unblock-acc today.,9000020002,1,en,synthetic,fake_kyc,easy
+SMS_0298,"प्रिय ग्राहक, आपकी बीमा पॉलिसी का 3999 रुपये का स्वतः नवीनीकरण बंद करने के लिए कृपया एसएमएस में आया रद्दीकरण कोड बताएं।",AD-SBIALR,1,hi,synthetic,otp_phishing,hard
+SMS_0623,"नमस्ते, आपकी कैब यात्रा का अतिरिक्त किराया 380 रुपये वापस भेजा जा रहा है। कृपया यूपीआई ऐप में आए अनुरोध पर पिन डालकर स्वीकार करें।",9000020004,1,hi,synthetic,refund_collect,hard
+SMS_0007,Alert! HDFC Bank account XX1234 KYC is suspended immediately. Complete verification within 30 minutes at b1t.ly/kyc-fix.,9999900022,1,en,synthetic,fake_kyc,easy
+SMS_0384,Amazon Pay Alert: Your credit card bill reminder of Rs 5120 is due in 2 days. Pay with zero convenience fee inside the Amazon app.,CP-BLUDRT,0,en,synthetic,,hard
+SMS_0788,Sir aapka tax refund Rs 7200 bank IFSC mismatch ki wajah se ruka hai. Kripya verify-id.example/it-ifsc par sahi details update kar dein.,VK-BNKVER,1,hinglish,synthetic,short_link,hard
+SMS_0489,INR 4500.00 deposited into your ICICI Bank account XX9012 via UPI. Closing balance Rs 32100.75. UTR 417788990011.,AX-PNBSMS,0,en,synthetic,,easy
+SMS_0439,"महोदय, आपकी दुकान ऋण सब्सिडी फाइल स्वीकृत हो गई है। 199 रुपये दस्तावेज सत्यापन हेतु भेजे गए यूपीआई अनुरोध को स्वीकार करें।",ELEC-BILL,1,hi,synthetic,refund_collect,hard
+SMS_0166,Your electricity meter reading for March has been recorded. Bill will be generated next week.,TX-TATAPL,0,en,synthetic,,easy
+SMS_0307,Flipkart Pay Later Reminder: Your monthly bill of Rs 1450 is due on 05-04-26. Clear dues inside the official Flipkart app.,VK-DELHVR,0,en,synthetic,,hard
+SMS_0050,Thank you for paying your DTH monthly pack of Rs 310. All channels remain active.,AD-IRCTCR,0,en,synthetic,,easy
+SMS_0617,Jio Reminder: Aapka prepaid plan aaj raat 11:59 baje khatam hoga. Bina rukawat 5G ke liye MyJio app ya https://jio.com/recharge se recharge karein.,AD-VICARE,0,hinglish,synthetic,,hard
+SMS_0626,बधाई हो! आपके नंबर ने केबीसी लॉटरी में 25 लाख रुपये जीते हैं। इनाम पाने के लिए अभी rb.gy/kbc-win पर क्लिक करें।,9000020002,1,hi,synthetic,prize_lottery,easy
+SMS_0450,Salary credit of Rs 28500.00 received in Bank of Baroda A/c XX4411 via NEFT. Current balance Rs 41200.00.,VK-AXISBK,0,en,synthetic,,easy
+SMS_0214,"Dear HDFC Bank Customer, your credit card statement of Rs 11240 is generated. Minimum due Rs 562 by 08-04-26. Pay via official app.",VK-AXISBK,0,en,synthetic,,hard
+SMS_0002,"Dear Customer, your Bank of Baroda nomination update is pending for Locker #412. Submit Form DA-1 at your home branch during working hours.",VK-AXISBK,0,en,synthetic,,hard
+SMS_0385,पीएम किसान के 6000 रुपये खाते में अटक गए हैं। तुरंत bit.ly/kisan-kyc खोलकर आधार और पिन सत्यापित करें।,BANKALERT,1,hi,synthetic,otp_phishing,easy
+SMS_0359,वीआई अलर्ट: आपने अपने दैनिक 2जीबी डेटा का 90% उपयोग कर लिया है। अतिरिक्त डेटा के लिए आधिकारिक वीआई ऐप देखें।,AD-VICARE,0,hi,synthetic,,hard
+SMS_0446,Important alert: SBI digital KYC failed verification. Tap tinyurl.com/update-yono immediately to avoid account lock.,+919000010003,1,en,synthetic,fake_kyc,easy
+SMS_0288,एसबीआई योनो सूचना: व्हाट्सएप या एसएमएस से कोई एपीके फाइल डाउनलोड न करें। योनो केवल गूगल प्ले स्टोर से ही अपडेट करें।,AD-HDFCBK,0,hi,synthetic,,hard
+SMS_0314,आपकी स्वास्थ्य जांच रिपोर्ट Surat प्रयोगशाला केंद्र पर प्राप्त करने के लिए तैयार है।,VM-INDGAS,0,hi,synthetic,,easy
+SMS_0395,URGENT: Your Bank of Baroda YONO KYC has expired today. Submit Aadhaar and UPI PIN at bit.ly/bank-kyc right away.,+919000010001,1,en,synthetic,fake_kyc,easy
+SMS_0008,"Dear customer, your PNB netbanking will be blocked in 2 hours. Click bit.ly/kyc-verify now to update PAN.",ELEC-BILL,1,en,synthetic,fake_kyc,easy
+SMS_0215,"प्रिय वरिष्ठ नागरिक सदस्य, आपका पेंशन जीवन प्रमाण पत्र सत्यापन अधूरा रह गया है। घर बैठे सहायता के लिए कृपया 9000024680 पर संपर्क करें।",+919000010003,1,hi,synthetic,bank_impersonation,hard
+SMS_0461,मिंत्रा सप्ताहांत ऑफर: जूतों पर अतिरिक्त 15% छूट! आधिकारिक स्टोर पर देखें https://amzn.to/weekend-shoes।,AX-UIDAIA,0,hi,synthetic,,hard
+SMS_0123,पीएनजी गैस बिल: आपका दो माह का गैस बिल 920 रुपये जारी हुआ है। अंतिम तिथि 29-03-26 तक आधिकारिक बीबीपीएस ऐप से भरें।,AD-VICARE,0,hi,synthetic,,hard
+SMS_0077,"Dear Investor, your mutual fund KYC status is 'Validated'. No action needed; view folio details on official AMC website.",BW-JIOMSG,0,en,synthetic,,hard
+SMS_0004,"Aapka Axis Bank monthly e-statement app mein taiyaar hai, aap kabhi bhi dekh sakte hain.",VK-AXISBK,0,hinglish,synthetic,,easy
+SMS_0572,Last chance to save your Bank of Baroda account from permanent freeze. Click tinyurl.com/kyc-verify now to update PAN.,HDFC-UPD,1,en,synthetic,fake_kyc,easy
+SMS_0310,आपके फास्टैग में शेष राशि कम (110 रुपये) है। टोल प्लाजा पर ब्लैकलिस्ट होने से बचने के लिए अपने बैंक ऐप या बीबीपीएस से रिचार्ज करें।,TX-GPAYIN,0,hi,synthetic,,hard
+SMS_0548,Aapka paani ka bill Rs 280.00 jama ho gaya hai. Receipt app mein uplabdh hai.,AX-BSESDL,0,hinglish,synthetic,,easy
+SMS_0721,बिजली विभाग सूचना: कल सुबह 11 से 1 बजे तक Kanpur में ट्रांसफार्मर मरम्मत के कारण बिजली आपूर्ति बाधित रहेगी।,CP-BLUDRT,0,hi,synthetic,,hard
+SMS_0317,Myntra Weekend Deal: Footwear par extra 15% off! Official store par dekhein https://amzn.to/weekend-shoes.,JD-MYNTRA,0,hinglish,synthetic,,hard
+SMS_0084,"Hello, main Pune courier warehouse se bol raha hun. Aapka parcel barcode kharab hai, delivery ke liye Rs 2 ki UPI request confirm kar dein.",9000020002,1,hinglish,synthetic,refund_collect,hard
+SMS_0518,Aapke bijli bill Rs 2140 ki aakhiri tarikh 28-03-26 hai. Late fee se bachne ke liye official bijli app ya BBPS se samay par jama karein.,TD-AMZNIN,0,hinglish,synthetic,,hard
+SMS_0095,Hello from Electricity Billing Helpdesk. Your previous online payment of Rs 1840 was not reconciled in our records. Kindly send a screenshot and approve our Rs 10 verification request.,VM-KYCUPD,1,en,synthetic,other,hard
+SMS_0618,Your Canara Bank mobile banking login has been restricted today. Update details urgently on tinyurl.com/unblock-acc today.,BANKALERT,1,en,synthetic,fake_kyc,easy
+SMS_0177,Final notice from Axis Bank: PAN and Aadhaar KYC pending. Tap bit.ly/update-yono immediately to avoid account lock.,+919000010002,1,en,synthetic,fake_kyc,easy
+SMS_0009,"Dear Cardholder, your SBI contactless tap limit is currently maxed out. Lower it safely by sharing your card expiry and security OTP with our verification desk 9000078901.",VK-BNKVER,1,en,synthetic,otp_phishing,hard
+SMS_0449,URGENT: Your Bank of Baroda YONO KYC has expired today. Update details urgently on tinyurl.com/unblock-acc today.,UPI-REFUND,1,en,synthetic,fake_kyc,easy
+SMS_0435,"प्रिय Paytm-Help खाताधारक, आपके खाते की बचत ब्याज बोनस सेवा सक्रिय करने के लिए कृपया secure-pay.example/bank-assist से सहायता ऐप डाउनलोड करें।",VK-BNKVER,1,hi,synthetic,bank_impersonation,hard
+SMS_0686,"आपका बैंक ऑफ बड़ौदा खाता रोक दिया गया है, चालू करने हेतु cutt.ly/bob-unblock पर लॉगिन करें।",9000020004,1,hi,synthetic,bank_impersonation,easy
+SMS_0197,ICICI Bank Security Notice: KYC deadline missed today. Open cutt.ly/rekyc-now and enter OTP to reactivate.,+919000010004,1,en,synthetic,fake_kyc,easy
+SMS_0283,Aapke SBI Credit Card ke 2450 reward points 31-03-26 ko expire honge. Inhe sirf official SBI mobile app ke andar hi redeem karein.,AX-PNBSMS,0,hinglish,synthetic,,hard
+SMS_0696,Bumper reward alert: Rs 20000 cashback jeetne ke liye bit.ly/win-20k par turant claim karein.,9000020004,1,hinglish,synthetic,prize_lottery,easy
+SMS_0287,आपका HDFC Bank नेटबैंकिंग पासवर्ड 5 दिनों में समाप्त होगा। कृपया केवल आधिकारिक वेबसाइट https://sbi.co.in पर लॉगिन करके पासवर्ड बदलें।,VM-KOTAKB,0,hi,synthetic,,hard
+SMS_0116,Your Bank of Baroda mobile banking login has been restricted today. Click tinyurl.com/kyc-verify now to update PAN.,+919000010004,1,en,synthetic,fake_kyc,easy
+SMS_0145,आपकी एलपीजी गैस सिलेंडर बुकिंग संख्या 774120 पक्की हो गई है। 2 कार्य दिवस में डिलीवरी होगी।,AX-UIDAIA,0,hi,synthetic,,easy
+SMS_0476,Interest of Rs 312.40 credited to your Bank of Baroda Savings A/c XX5544 for quarterly payout.,VK-AXISBK,0,en,synthetic,,easy
+SMS_0791,Hello from Hotel Support. Your cancelled railway ticket refund of Rs 1680 is processed via UPI; please accept the incoming request and type your PIN to receive credit.,FASTAG-UPD,1,en,synthetic,refund_collect,hard
+SMS_0708,"प्रिय GPay-Desk उपयोगकर्ता, आपके डेबिट कार्ड का निःशुल्क अपग्रेड स्वीकृत है। डिलीवरी पुष्टि हेतु कृपया 6 अंकों का ओटीपी साझा करें।",JK-RFDUPI,1,hi,synthetic,otp_phishing,hard
+SMS_0454,"नमस्ते, आपके किराने के वापस किए गए सामान के 780 रुपये का रिफंड यूपीआई कलेक्ट से भेजा गया है, कृपया पिन डालकर प्राप्त करें।",9999900022,1,hi,synthetic,refund_collect,hard
+SMS_0713,Aapke Axis Bank account XX9944 par ek sandigdh debit prayas hamare system ne apne aap rok diya hai.,VK-AXISBK,0,hinglish,synthetic,,hard
+SMS_0402,"प्रिय SBI ग्राहक, आपका मासिक ई-स्टेटमेंट पासवर्ड सुरक्षा कारण से रीसेट हुआ है। नया पासवर्ड बनाने के लिए verify-id.example/estmt-set खोलें।",DM-ELCBIL,1,hi,synthetic,bank_impersonation,hard
+SMS_0600,Aapka Jio SIM 2 ghante mein band ho jayega! Turant eKYC karne ke liye bit.ly/jio-ekyc link par click karein.,+919000010001,1,hinglish,synthetic,short_link,easy
+SMS_0635,HDFC Bank Notice: Ravivar raat 1 baje se 3 baje tak UPI server maintenance rahega. Zaroori payment pehle kar lein.,JD-ICICIB,0,hinglish,synthetic,,hard
+SMS_0427,आपका Local Bakery से मंगाया गया सामान पैक हो गया है और आज शाम तक पहुंच जाएगा।,DM-AIRTEL,0,hi,synthetic,,easy
+SMS_0544,"Dear Patron, your Kotak Bank PPF account requires minimum Rs 500 deposit before 31st March to stay active.",JD-ICICIB,0,en,synthetic,,hard
+SMS_0344,Sir aapka mutual fund dividend Rs 2150 return ho gaya hai. Same-day credit ke liye secure-pay.example/mf-sync par bank login confirm karein.,DM-ELCBIL,1,hinglish,synthetic,short_link,hard
+SMS_0316,Your LPG cylinder booking reference 884512 is confirmed. Delivery scheduled within 2 working days.,DM-ZOMATO,0,en,synthetic,,easy
+SMS_0044,URGENT: Your HDFC Bank YONO KYC has expired today. Complete verification within 30 minutes at tinyurl.com/kyc-fix.,9000020002,1,en,synthetic,fake_kyc,easy
+SMS_0067,Your HDFC Bank mobile banking login has been restricted today. Tap rb.gy/update-yono immediately to avoid account lock.,9999900022,1,en,synthetic,fake_kyc,easy
+SMS_0503,URGENT: Your SBI YONO KYC has expired today. Visit cutt.ly/pan-link now or Rs 5000 penalty applies.,9000020001,1,en,synthetic,fake_kyc,easy
+SMS_0203,Swiggy Offer: Aaj raat grocery order par Rs 100 ki seedhi chhoot! Sirf Swiggy app par order karein.,BW-JIOMSG,0,hinglish,synthetic,,hard

@@ -1,0 +1,40 @@
+VeriPay-AI Smishing Classifier — Locked Test Set Classification Report
+Backend: pure-python fallback | Provisional: True | Seed: 42
+Tuned C: 2.0 | Tuned Threshold (Val): 0.50
+NOTE: All messages in ml/data/smishing_dataset.csv are synthetic (source=synthetic, real=0). Reported metrics reflect performance on this synthetic benchmark only and do NOT represent real-world accuracy.
+
+=== TF-IDF (Word 1-2 + Char 3-5) + LogReg — FULL TEST SET (n=120) ===
+Class           Precision     Recall   F1-Score   Support
+Genuine (0)        0.9836     1.0000     0.9917        60
+Scam (1)           1.0000     0.9833     0.9916        60
+Accuracy                                 0.9917       120
+Macro F1                                 0.9917       120
+Weighted F1                              0.9917       120
+ROC-AUC: 1.0000 | Confusion Matrix: TN=60 FP=0 FN=1 TP=59
+
+=== TF-IDF (Word 1-2 + Char 3-5) + LogReg — HARD SUBSET (n=60) ===
+Class           Precision     Recall   F1-Score   Support
+Genuine (0)        0.9677     1.0000     0.9836        30
+Scam (1)           1.0000     0.9667     0.9831        30
+Accuracy                                 0.9833        60
+Macro F1                                 0.9833        60
+Weighted F1                              0.9833        60
+ROC-AUC: 1.0000 | Confusion Matrix: TN=30 FP=0 FN=1 TP=29
+
+=== Baseline: SecurityParsers Rules Only — FULL TEST SET (n=120) ===
+Class           Precision     Recall   F1-Score   Support
+Genuine (0)        0.5660     1.0000     0.7229        60
+Scam (1)           1.0000     0.2333     0.3784        60
+Accuracy                                 0.6167       120
+Macro F1                                 0.5506       120
+Weighted F1                              0.5506       120
+ROC-AUC: 0.7635 | Confusion Matrix: TN=60 FP=0 FN=46 TP=14
+
+=== Baseline: SecurityParsers Rules Only — HARD SUBSET (n=60) ===
+Class           Precision     Recall   F1-Score   Support
+Genuine (0)        0.5000     1.0000     0.6667        30
+Scam (1)           0.0000     0.0000     0.0000        30
+Accuracy                                 0.5000        60
+Macro F1                                 0.3333        60
+Weighted F1                              0.3333        60
+ROC-AUC: 0.5861 | Confusion Matrix: TN=30 FP=0 FN=30 TP=0

@@ -11,6 +11,8 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Kotlin-2.4.21-7F52FF" alt="Kotlin" />
   <img src="https://img.shields.io/badge/Jetpack%20Compose-BOM%202024.09.00-4285F4" alt="Jetpack Compose" />
+  <img src="https://img.shields.io/badge/ML%20Kit%20OCR-16.0.1-0F9D58" alt="ML Kit OCR" />
+  <img src="https://img.shields.io/badge/FastAPI%20%2B%20ML-TF--IDF%20LogReg-009688" alt="FastAPI and ML" />
   <img src="https://img.shields.io/badge/minSdk-24-3DDC84" alt="minSdk" />
   <img src="https://img.shields.io/badge/targetSdk-36-3DDC84" alt="targetSdk" />
 </p>
@@ -19,19 +21,20 @@
 
 Small retail merchants, first-time smartphone users, and senior citizens in India face frequent UPI social-engineering scams, including edited payment screenshots, spoofed bank KYC SMS alerts, active phone-call coercion during UPI Collect requests, and remote screen-sharing traps (such as AnyDesk or TeamViewer). Most payment apps rely on English-heavy, text-only warnings and evaluate transactions without checking live device context.
 
-VeriPay-AI addresses this with an accessible, dual-mode Android app (Merchant Mode and Elderly Shield) that listens for genuine bank credit notifications, verifies payment screenshots against an on-device Room UTR ledger using Gemini Vision, checks suspicious SMS messages using TRAI DLT header rules and Gemini AI, scores active call and remote-app context risk locally, and speaks clear verdicts aloud in Hindi or English.
+VeriPay-AI addresses this with an accessible, dual-mode Android app (Merchant Mode and Elderly Shield) backed by a **hybrid ML + OCR + AI architecture**. On-device **ML Kit Text Recognition** and a trained **TF-IDF (1–2 gram) + Logistic Regression SMS classifier** run locally for sub-second offline resilience, while **Google Gemini** (via Firebase AI Logic) acts as an optional semantic/tampering boost and a companion **Python FastAPI backend** (`backend/` with `PaddleOCR`, `scikit-learn`, and SQLite) supports server-side inference and reproducible model training.
 
 ## Features
 
 | Feature | What it does | Works offline? |
 | --- | --- | --- |
 | Bank Notification Ingestion | `BankNotificationListener` captures incoming bank/UPI credit notifications, extracts the rupee amount and 12-digit UTR locally, stores them in the Room `bank_alerts` table, and announces credits via TTS. Suspicious notifications are queued for SMS checking. | Yes |
-| Screenshot Verifier | Captures a receipt via camera or Android Photo Picker (or tests two bundled sample receipts), extracts the 12-digit UTR, amount, party name, and tampering cues via Gemini Vision, cross-matches the UTR and amount against the local Room `bank_alerts` ledger, and speaks the verdict. | No (ledger lookup is local, but OCR/extraction requires Gemini over the network) |
-| SMS Scam Analyzer | Runs local TRAI DLT header validation (`^[A-Z]{2}-[A-Z0-9]{5,6}$`), 10-digit personal sender checks, shortened-URL regex, and urgency keyword rules, then sends the message and local flags to Gemini AI for final classification and bilingual spoken warnings. | No (local heuristics run first, but final analysis calls Gemini and returns an error if offline) |
+| Screenshot Verifier | Captures a receipt via camera or Android Photo Picker (or tests two bundled sample receipts). Runs bundled **ML Kit OCR** locally (with fuzzy UTR recovery), optionally boosts with **Gemini Vision** (tampering detection) or **FastAPI PaddleOCR**, cross-matches the 12-digit UTR and amount against the `bank_alerts` ledger, and speaks the verdict. | Yes (Hybrid mode auto-falls back to local ML Kit OCR + Room when offline; Offline ML Only mode never calls the network) |
+| SMS Scam Analyzer | Runs local TRAI DLT header validation (`^[A-Z]{2}-[A-Z0-9]{5,6}$`), 10-digit personal sender checks, shortened-URL regex, and an **on-device TF-IDF + Logistic Regression ML classifier** (`scam_sms_model.json`) showing ML scam probability and top n-gram risk tokens, with optional **Gemini AI** or **FastAPI** boost. | Yes (On-device TF-IDF ML + DLT heuristics run in <5 ms offline with automatic failover if Gemini/FastAPI is unreachable) |
 | Context Risk Guard & Emergency Overlay | Reads live cellular/VoIP call state (`TelephonyManager` + `AudioManager`) and installed remote-access apps (`PackageManager`), checks the payee VPA against the local Room `scam_vpas` registry, computes a 0-100 risk score, lets users block/report VPAs locally, and opens a pulsing full-screen `EmergencyRiskOverlay` with vibration and TTS on `CRITICAL` scores. | Yes |
 | Voice Assistant | Accepts voice input via Android `SpeechRecognizer` (or typed/quick-chip questions), sends the query along with the last 5 local bank alerts and current device context summary to Gemini AI, and speaks the response in Hindi or English. | No (requires network for Gemini; `SpeechRecognizer` may also need network depending on device) |
+| Analysis Engine Switcher | Persisted 3-mode selector in Viva Demo (`Hybrid ML + Gemini`, `Offline ML Only`, `FastAPI Server`) with bundled ML dataset/F1 metadata strip and live FastAPI `/health` connection tester. | Yes (`Hybrid` and `Offline ML Only` work offline; `FastAPI Server` auto-falls back to local ML if server is unreachable) |
 | Hindi / English Toggle with TTS | Top-bar language switcher persisted in DataStore Preferences (defaults to Hindi). Updates UI labels, bundled fonts (`Plus Jakarta Sans`, `Noto Sans Devanagari`, `JetBrains Mono`), and Android `TextToSpeech` output (`hi-IN` / `en-IN`). | Yes (once Android Hindi/English TTS voice data is installed on the device) |
-| Viva Demo Simulator | Provides 4 one-tap simulated scenarios (Genuine Merchant Credit, Fake Screenshot Attack, Active Call + AnyDesk Collect Scam, Phishing KYC SMS) with a live millisecond latency and threat-count metrics footer. | Partial (Scenarios 1 and 3 run offline; Scenarios 2 and 4 call Gemini AI) |
+| Viva Demo Simulator | Provides 4 one-tap simulated scenarios (Genuine Merchant Credit, Fake Screenshot Attack, Active Call + AnyDesk Collect Scam, Phishing KYC SMS) with a live millisecond latency and threat-count metrics footer. | Yes (all 4 scenarios work offline via Local ML/OCR fallback, or with Gemini/FastAPI when online) |
 
 ## Screenshots
 
@@ -45,7 +48,7 @@ VeriPay-AI addresses this with an accessible, dual-mode Android app (Merchant Mo
 
 ## System Design and Architecture
 
-VeriPay-AI follows an MVVM structure with a single activity (`MainActivity`) hosting five Jetpack Compose screens driven by `VeriPayViewModel` and Kotlin `StateFlow`. Local rules, device telemetry, Room persistence, and Android speech/TTS stay on-device, while multimodal OCR, SMS NLP, and voice Q&A call Gemini through Firebase AI Logic (`Firebase.ai`) protected by Firebase App Check.
+VeriPay-AI follows an MVVM structure with a single activity (`MainActivity`) hosting five Jetpack Compose screens driven by `VeriPayViewModel` and Kotlin `StateFlow`. Core verification works completely offline via bundled **ML Kit OCR** (`OnDeviceOcrEngine`), a trained **TF-IDF + Logistic Regression SMS classifier** (`OnDeviceSmsClassifier` reading `assets/scam_sms_model.json`), TRAI DLT regex rules, Room SQLite, and Android TTS. When online, users can keep **Google Gemini** (via Firebase AI Logic + App Check) as a semantic/tampering boost or switch to the companion **Python FastAPI backend** (`backend/` with `PaddleOCR`, `scikit-learn`, and SQLite) over HTTP.
 
 ### System Design Diagram
 
@@ -57,46 +60,43 @@ flowchart TB
         S2["MerchantScanScreen"]
         S3["SmsCheckScreen"]
         S4["RiskShieldScreen"]
-        S5["VivaDemoScreen"]
+        S5["VivaDemoScreen<br/>Engine Switcher + 4 Scenarios"]
         C1["VoiceAssistantDialog"]
         C2["EmergencyRiskOverlay"]
         MA --> S1 & S2 & S3 & S4 & S5 & C1 & C2
     end
 
     subgraph STATE["State & Orchestration Layer"]
-        VM["VeriPayViewModel<br/>StateFlow UI States · Latency Timing · Demo Triggers"]
+        VM["VeriPayViewModel<br/>3 Engine Modes (Hybrid / Offline ML / FastAPI) · Failover · Latency Timing"]
     end
 
-    subgraph DOMAIN["On-Device Intelligence & Native OS Layer"]
-        SP["SecurityParsers<br/>TRAI DLT Regex · 12-Digit UTR · SMS Heuristics · Risk Engine"]
+    subgraph ONDEVICE["On-Device ML, OCR & Native OS Layer (Offline-Ready)"]
+        ML["OnDeviceSmsClassifier<br/>TF-IDF (1-2 gram) + Logistic Regression<br/>assets/scam_sms_model.json"]
+        OCR["OnDeviceOcrEngine<br/>Bundled ML Kit Latin OCR + Fuzzy UTR"]
+        SP["SecurityParsers<br/>TRAI DLT Regex · 12-Digit UTR · Risk Engine"]
         BNL["BankNotificationListener<br/>NotificationListenerService + NotificationEventBus"]
         DCH["DeviceContextHelper<br/>TelephonyManager · AudioManager · PackageManager"]
         VAE["VoiceAlertEngine<br/>TextToSpeech (hi-IN/en-IN) · SpeechRecognizer · Vibrator"]
     end
 
-    subgraph DATA["Local Persistence Layer (Offline-Ready)"]
-        PREFS["UserPreferencesRepository<br/>DataStore: veripay_preferences"]
+    subgraph DATA["Local Persistence Layer"]
+        PREFS["UserPreferencesRepository<br/>DataStore: language, shieldMode, engineMode, fastApiUrl"]
         REPO["VeriPayRepository -> VeriPayDao"]
         ROOM[("Room SQLite<br/>veripay_ai_ledger.db<br/>bank_alerts | scam_vpas | risk_events")]
         REPO <--> ROOM
     end
 
-    subgraph CLOUD["Cloud AI Layer (Firebase AI Logic + App Check)"]
-        AC["configureAppCheck()<br/>Debug / reCAPTCHA Provider"]
-        GSS["GeminiSecurityService<br/>Structured JSON Schemas + Timeout Failover"]
-        GEM["Google Gemini<br/>Primary: gemini-4-hydrogen (25s)<br/>Fallback: gemini-3.5-flash-lite (35s)"]
-        AC --> GSS --> GEM
+    subgraph OPTIONAL["Optional Boost / Companion Backends (Auto-Fallback to On-Device ML)"]
+        GSS["GeminiSecurityService (Firebase AI Logic + App Check)<br/>Visual Tampering Boost · SMS Explanation · Voice Q&A"]
+        FA["FastApiSecurityClient (OkHttp) -> backend/main.py<br/>FastAPI · PaddleOCR · scikit-learn TF-IDF LogReg · SQLite"]
     end
 
     UI <--> VM
-    VM --> SP
-    VM <--> BNL
-    VM <--> DCH
-    VM <--> VAE
-    VM <--> PREFS
-    VM <--> REPO
+    VM --> ML & OCR & SP
+    VM <--> BNL & DCH & VAE & PREFS & REPO
     BNL --> REPO
-    VM --> GSS
+    VM -.-> GSS
+    VM -.-> FA
 ```
 
 ### Local Database Schema (`veripay_ai_ledger.db`)
@@ -141,19 +141,26 @@ sequenceDiagram
     actor Merchant
     participant UI as MerchantScanScreen
     participant VM as VeriPayViewModel
-    participant AI as GeminiSecurityService
+    participant OCR as OnDeviceOcrEngine (ML Kit)
+    participant BOOST as Optional Gemini / FastAPI PaddleOCR
     participant DB as Room (bank_alerts / risk_events)
     participant TTS as VoiceAlertEngine
 
     Merchant->>UI: Take Photo / Pick Screenshot / Test Sample
     UI->>VM: verifyScreenshotUri() or verifyBundledSampleScreenshot()
-    VM->>AI: analyzePaymentScreenshot(bitmap <= 1280px)
-    AI-->>VM: JSON (extractedUtr, extractedAmount, payerName, paymentApp, tamperingFlags)
-    VM->>DB: findBankAlertByUtr(extractedUtr)
-    DB-->>VM: Matched BankAlertEntity or null
-    Note over VM: Verified iff matchedAlert != null,<br/>amount matches (< 0.5 diff), and tamperingFlags is empty
-    VM->>DB: logRiskEvent(SCREENSHOT_VERIFIED or FAKE_SCREENSHOT_BLOCKED)
-    VM-->>UI: ScreenshotUiState.Result (Green Verified / Red Fake + latency ms)
+    alt Offline ML Only
+        VM->>OCR: extractReceiptFields(bitmap)
+        OCR-->>VM: UTR, amount, payer, app
+    else Hybrid (ML + Gemini)
+        VM->>OCR: extractReceiptFields(bitmap)
+        VM->>BOOST: analyzePaymentScreenshot(bitmap) [auto-fallback to ML Kit if offline]
+        BOOST-->>VM: Merged UTR, amount, tamperingFlags
+    else FastAPI Server
+        VM->>BOOST: POST /api/v1/verify-screenshot (PaddleOCR + SQLite)
+        Note over VM,OCR: Auto-falls back to local ML Kit OCR + Room if server unreachable
+    end
+    VM->>DB: findBankAlertByUtr(extractedUtr) & logRiskEvent()
+    VM-->>UI: ScreenshotUiState.Result (Engine badge + Verified/Fake + latency ms)
     alt Verified
         VM->>TTS: speak(Hindi/English confirmation)
     else Fake or Unverified
@@ -168,7 +175,7 @@ flowchart TD
     N["Incoming OS Notification<br/>(SMS / GPay / PhonePe / Paytm / Bank)"] --> BNL["BankNotificationListener.onNotificationPosted()"]
     BNL --> FILT{"Matches monitored package hint<br/>or payment/bank keywords?"}
     FILT -- No --> IGN["Ignore notification"]
-    FILT -- Yes --> CRED{"SecurityParsers.isLikelyBankCreditNotification()<br/>(credit keyword + amount + not collect + non-10-digit sender)"}
+    FILT -- Yes --> CRED{"SecurityParsers.isLikelyBankCreditNotification()"}
 
     CRED -- Yes --> SAVE["Insert BankAlertEntity into Room (bank_alerts)<br/>Log LIVE_BANK_CREDIT to risk_events"]
     SAVE --> BUS1["NotificationEventBus -> VeriPayViewModel"]
@@ -179,10 +186,12 @@ flowchart TD
     SUS -- Yes --> BUS2["Queue CapturedSmsPreview in SmsCheckScreen"]
     BUS2 --> SMSUI["User submits SMS in SmsCheckScreen"]
     PASTE["User pastes SMS or taps preset"] --> SMSUI
-    SMSUI --> LOCAL["Local DLT Regex + 10-digit Spoof + Short URL + Urgency Flags"]
-    LOCAL --> GEM["GeminiSecurityService.analyzeSms()<br/>(Primary 25s -> Fallback 35s)"]
-    GEM --> MERGE["Combine AI isScam || local heuristicScore >= 0.70<br/>Log to risk_events"]
-    MERGE --> VERDICT["Show SCAM / SAFE Card + Confidence Bar + Flags<br/>Vibrate (if scam) + Speak Hindi/English Warning"]
+    SMSUI --> LOCAL["Local DLT Regex + OnDeviceSmsClassifier<br/>(TF-IDF 1-2 gram + Logistic Regression, <5 ms)"]
+    LOCAL --> MODE{"Active AnalysisEngineMode"}
+    MODE -- "Offline ML Only" --> MERGE["Final Verdict + ML Probability + Top n-gram Tokens"]
+    MODE -- "Hybrid (ML + Gemini)" --> GEM["Optional Gemini Boost<br/>(auto-falls back to local TF-IDF ML if offline)"] --> MERGE
+    MODE -- "FastAPI Server" --> FAST["POST /api/v1/analyze-sms<br/>(auto-falls back to local TF-IDF ML if unreachable)"] --> MERGE
+    MERGE --> VERDICT["Log to risk_events · Show SCAM / SAFE Card<br/>Vibrate (if scam) + Speak Hindi/English Warning"]
 ```
 
 ### 3. Elderly Context Risk Scoring & Emergency Overlay Workflow
@@ -248,14 +257,18 @@ All versions below are taken directly from `gradle/libs.versions.toml`, `gradle/
 | Async | `kotlinx-coroutines-core` & `kotlinx-coroutines-android` | `1.10.2` |
 | Local Database | AndroidX Room (`room-runtime`, `room-ktx`, `room-compiler`) | `2.7.0` |
 | Preferences | AndroidX DataStore Preferences (`datastore-preferences`) | `1.1.7` |
+| On-Device ML | Custom Kotlin TF-IDF (1–2 gram) + Logistic Regression engine (`assets/scam_sms_model.json`) | Bundled |
+| On-Device OCR | Google ML Kit Text Recognition (`com.google.mlkit:text-recognition`) | `16.0.1` |
+| Networking | OkHttp (`com.squareup.okhttp3:okhttp`) for optional FastAPI server mode | `4.10.0` |
 | Cloud AI & Attestation | Firebase BOM (`firebase-ai`, `firebase-appcheck-recaptcha`, `firebase-appcheck-debug`) | `35.1.0` |
 | Firebase Plugin | Google Services Gradle Plugin (`com.google.gms.google-services`) | `4.5.0` |
 | Secrets Plugin | Secrets Gradle Plugin (`secrets-gradle-plugin`) | `2.0.1` |
+| Companion Backend | Python 3, FastAPI, Uvicorn, scikit-learn (TF-IDF + LogReg), PaddleOCR, SQLite (`backend/`) | See `backend/requirements.txt` |
 | Image Loading | Coil Compose (`io.coil-kt:coil-compose`) *(declared in Gradle, not currently invoked in UI)* | `2.7.0` |
 | Typography | Bundled TTF fonts (`Plus Jakarta Sans`, `Noto Sans Devanagari`, `JetBrains Mono`) | Local assets |
 | Testing | JUnit 4 / Robolectric / Coroutines Test / AndroidX Test & Espresso | `4.13.2` / `4.16.1` / `1.10.2` / `1.3.0` |
 
-Note: ML Kit, CameraX, Navigation Compose, Retrofit, Firebase Auth, and Firebase Firestore are not used in this build.
+Note: CameraX, Navigation Compose, Retrofit, Firebase Auth, and Firebase Firestore are not used in this build.
 
 ## Project Structure
 
@@ -265,36 +278,43 @@ Note: ML Kit, CameraX, Navigation Compose, Retrofit, Firebase Auth, and Firebase
 │   ├── build.gradle.kts                  # App module config (minSdk 24, targetSdk 36, dependencies)
 │   └── src/
 │       ├── main/
-│       │   ├── AndroidManifest.xml       # Permissions, targeted <queries>, BankNotificationListener, FileProvider
+│       │   ├── AndroidManifest.xml       # Permissions, targeted <queries>, BankNotificationListener, FileProvider, networkSecurityConfig
+│       │   ├── assets/
+│       │   │   └── scam_sms_model.json   # Exported TF-IDF + Logistic Regression weights & metrics for offline inference
 │       │   ├── java/com/example/
 │       │   │   ├── MainActivity.kt       # App entry point, configureAppCheck(), adaptive Scaffold & navigation shell
 │       │   │   ├── ai/
 │       │   │   │   ├── AppCheckSetup.kt          # Firebase App Check init (debug provider vs reCAPTCHA)
-│       │   │   │   └── GeminiSecurityService.kt  # Structured JSON Gemini calls for OCR, SMS, and voice Q&A
+│       │   │   │   └── GeminiSecurityService.kt  # Optional Gemini boost for tampering detection, SMS & voice Q&A
+│       │   │   ├── ml/
+│       │   │   │   ├── OnDeviceSmsClassifier.kt  # Offline TF-IDF (1-2 gram) + Logistic Regression classifier
+│       │   │   │   └── OnDeviceOcrEngine.kt      # Bundled ML Kit Text Recognition + fuzzy 12-digit UTR extractor
+│       │   │   ├── network/
+│       │   │   │   └── FastApiSecurityClient.kt  # OkHttp client for companion Python FastAPI backend (/health, OCR, SMS)
 │       │   │   ├── data/local/
 │       │   │   │   ├── Entities.kt               # Room entities: BankAlertEntity, ScamVpaEntity, RiskEventEntity
 │       │   │   │   ├── VeriPayDao.kt             # Room DAO queries for alerts, scam VPAs, and audit events
 │       │   │   │   ├── VeriPayDatabase.kt        # Room singleton database (veripay_ai_ledger.db)
 │       │   │   │   ├── VeriPayRepository.kt      # Local data repository + initial demo seed data
-│       │   │   │   └── UserPreferencesRepository.kt # DataStore preferences (language, shield mode, auto-speak)
+│       │   │   │   └── UserPreferencesRepository.kt # DataStore preferences (language, mode, engineMode, fastApiUrl)
 │       │   │   ├── domain/
-│       │   │   │   ├── AppModels.kt              # Enums, device snapshot, and sealed UI state models
+│       │   │   │   ├── AppModels.kt              # Enums, engine modes, ML metadata, server health, UI state models
 │       │   │   │   └── SecurityParsers.kt        # DLT regex, UTR/amount extraction, SMS heuristics, risk scoring
 │       │   │   ├── service/
 │       │   │   │   ├── BankNotificationListener.kt # NotificationListenerService + NotificationEventBus
 │       │   │   │   ├── DeviceContextHelper.kt    # Cellular/VoIP call detection & remote-access package checks
 │       │   │   │   └── VoiceAlertEngine.kt       # Android TextToSpeech, SpeechRecognizer, and emergency vibration
 │       │   │   └── ui/
-│       │   │       ├── VeriPayViewModel.kt       # Central MVVM state holder, AI/DB orchestration, Viva demo triggers
+│       │   │       ├── VeriPayViewModel.kt       # Central MVVM state holder, 3-mode ML/OCR/AI/FastAPI orchestration
 │       │   │       ├── components/
 │       │   │       │   ├── EmergencyRiskOverlay.kt  # Full-screen pulsing critical scam alert dialog
 │       │   │       │   └── VoiceAssistantSheet.kt   # Voice & text Q&A dialog with quick prompts
 │       │   │       ├── screens/
 │       │   │       │   ├── HomeShieldScreen.kt      # Dual-mode home dashboard, status banner, ledger, activity feed
 │       │   │       │   ├── MerchantScanScreen.kt    # Camera/gallery/sample screenshot verification screen
-│       │   │       │   ├── SmsCheckScreen.kt        # SMS input, quick presets, DLT + Gemini verdict screen
+│       │   │       │   ├── SmsCheckScreen.kt        # SMS input, quick presets, ML probability & top-token verdict screen
 │       │   │       │   ├── RiskShieldScreen.kt      # Live OS telemetry, context risk form, scam VPA registry
-│       │   │       │   └── VivaDemoScreen.kt        # 4-scenario live demo runner & latency metrics footer
+│       │   │       │   └── VivaDemoScreen.kt        # Engine switcher, ML metrics strip, 4-scenario live demo runner
 │       │   │       └── theme/
 │       │   │           ├── Color.kt                 # Light & dark semantic color palette tokens
 │       │   │           ├── Theme.kt                 # VeriPayTheme and LocalVeriPayColors provider
@@ -303,9 +323,22 @@ Note: ML Kit, CameraX, Navigation Compose, Retrofit, Firebase Auth, and Firebase
 │       │       ├── drawable/             # Custom adaptive launcher icon and 2 bundled sample UPI receipts
 │       │       ├── font/                 # Local TTF fonts (Plus Jakarta Sans, Noto Sans Devanagari, JetBrains Mono)
 │       │       ├── values/               # strings.xml, colors.xml, themes.xml
-│       │       └── xml/                  # file_paths.xml (FileProvider cache/captures), backup rules
-│       ├── test/java/com/example/        # JVM unit tests (ExampleUnitTest) and Robolectric test
+│       │       └── xml/                  # file_paths.xml, network_security_config.xml, backup rules
+│       ├── test/java/com/example/        # JVM unit tests (SecurityParsers + OnDeviceSmsClassifier) and Robolectric test
 │       └── androidTest/java/com/example/ # Instrumented test template
+├── backend/                              # Companion Python FastAPI backend + reproducible ML training pipeline
+│   ├── main.py                           # FastAPI REST API (/health, /api/v1/verify-screenshot, /analyze-sms, /context-risk)
+│   ├── requirements.txt                  # FastAPI, Uvicorn, scikit-learn, PaddleOCR, Pillow, edge-tts
+│   ├── seed_demo_data.py                 # Seeds SQLite with demo UTR 412345678901 & scam VPAs
+│   ├── evaluate_pipeline.py              # Viva benchmark script (Precision, Recall, F1, confusion matrix, latency)
+│   ├── database/db.py                    # SQLite schema & CRUD helpers (bank_alerts, scam_vpas, risk_events)
+│   ├── models/
+│   │   ├── train_scam_model.py           # Trains TF-IDF + LogReg on 600 labeled Indian SMS & exports JSON to Android assets
+│   │   └── artifacts/                    # model_metrics.json, scam_sms_model.json (and .pkl when sklearn installed)
+│   └── services/
+│       ├── sms_analyzer.py               # TRAI DLT regex + trained TF-IDF LogReg inference
+│       ├── ocr_verifier.py               # PaddleOCR receipt UTR/amount parser + SQLite ledger verifier
+│       └── risk_engine.py                # Context-risk scoring service
 ├── docs/screenshots/                     # Folder for app screenshots referenced in this README
 ├── gradle/libs.versions.toml             # Centralized dependency version catalog
 ├── build.gradle.kts                      # Root Gradle plugin declarations
@@ -355,6 +388,32 @@ VeriPay-AI uses **Firebase AI Logic** (`com.google.firebase:firebase-ai`) and **
 ```
 
 Note: `app/build.gradle.kts` references `${rootDir}/debug.keystore` for the `debugConfig` signing configuration. If you build outside AI Studio without that keystore, generate a standard Android debug keystore at the project root or adjust the signing config locally.
+
+### Companion Python FastAPI Backend (`backend/`)
+
+The Android app works standalone offline using bundled ML Kit OCR and exported TF-IDF + Logistic Regression weights (`app/src/main/assets/scam_sms_model.json`). To run the companion **Python FastAPI + PaddleOCR + scikit-learn + SQLite** backend on your laptop for viva demos or to retrain the SMS model:
+
+```bash
+# 1. Create a virtual environment and install dependencies
+python3 -m venv .venv
+source .venv/bin/activate   # On Windows: .venv\Scripts\activate
+pip install -r backend/requirements.txt
+
+# 2. Train TF-IDF + Logistic Regression SMS model & export weights to Android assets
+python3 backend/models/train_scam_model.py
+
+# 3. Run the evaluation benchmark (Precision, Recall, F1, Confusion Matrix, Latency)
+PYTHONPATH=backend python3 backend/evaluate_pipeline.py
+
+# 4. Seed demo bank alerts & start the FastAPI server (Swagger docs at /docs)
+PYTHONPATH=backend python3 backend/seed_demo_data.py
+uvicorn main:app --app-dir backend --host 0.0.0.0 --port 8000
+```
+
+To connect the Android app to the running FastAPI server:
+1. Open the **Viva Demo Simulator** (flask icon in the top bar).
+2. In the **Analysis Engine** card, select **FastAPI Server**.
+3. Enter `http://10.0.2.2:8000` (Android Emulator) or `http://<YOUR_LAPTOP_LAN_IP>:8000` (physical phone on the same Wi-Fi) and tap **Test Server**.
 
 ### First-Run Steps on a Device
 
@@ -426,14 +485,15 @@ Open the **Viva Demo Simulator** by tapping the flask icon in the top app bar or
 
 | Test File | Type | What it covers |
 | --- | --- | --- |
-| `app/src/test/java/com/example/ExampleUnitTest.kt` | JVM Unit Test (3 tests) | `SecurityParsers`: TRAI DLT header validation & 10-digit mobile spoof detection; 12-digit UTR & rupee amount extraction; critical Context Risk score calculation (call + AnyDesk + collect + scam VPA = `100 / CRITICAL`). |
+| `app/src/test/java/com/example/ExampleUnitTest.kt` | JVM Unit Test (4 tests) | `SecurityParsers` (TRAI DLT header validation, 12-digit UTR & amount extraction, critical Context Risk score = `100 / CRITICAL`) and `OnDeviceSmsClassifier` (loads `scam_sms_model.json`, verifies phishing KYC SMS vs genuine SBI DLT credit alert). |
 | `app/src/test/java/com/example/ExampleRobolectricTest.kt` | Robolectric JVM Test (1 test) | Verifies `R.string.app_name` resolves to `"VeriPay-AI"` (configured with `@Config(sdk = [36])`). |
 | `app/src/androidTest/java/com/example/ExampleInstrumentedTest.kt` | Instrumented Test (1 template test) | Verifies `BuildConfig.APPLICATION_ID` matches the target context package name. |
+| `backend/evaluate_pipeline.py` | Python ML Benchmark | Evaluates the trained TF-IDF + Logistic Regression SMS model on the stratified held-out test split (Precision, Recall, F1, Confusion Matrix, average ms latency) and runs end-to-end SQLite & Risk Engine checks. |
 
 Run local unit tests:
 
 ```bash
-./gradlew :app:testDebugUnitTest
+./gradlew :app:testDebugUnitTest --tests "com.example.ExampleUnitTest"
 ```
 
 Run instrumented tests on a connected device or emulator:
@@ -444,13 +504,10 @@ Run instrumented tests on a connected device or emulator:
 
 ### Manual Test Checklist
 
-Because ViewModel flows, notification listening, TTS, and Gemini calls are not covered by automated tests yet, verify these scenarios manually on a device:
-
 - [ ] **Fake notification from another app**: Post a test notification from a non-bank app containing `"Rs 500 credited"` vs. a 10-digit mobile sender title and verify how `BankNotificationListener` filters or ingests it.
 - [ ] **Screenshot with unknown UTR**: Pick a payment screenshot (or tap **Fake ₹500** in Scan) whose 12-digit UTR is not in `bank_alerts`, and verify a red `FAKE / UNVERIFIED` verdict and vibration trigger.
-- [ ] **Airplane-mode behavior**: Enable Airplane Mode and confirm:
-  - Home ledger, Mode Switcher, Language Toggle, Context Risk Guard, and Demo Scenarios 01 and 03 still work.
-  - Scan, SMS Analyze, Voice Assistant, and Demo Scenarios 02 and 04 display a clear error card instead of crashing.
+- [ ] **Airplane-mode behavior**: Enable Airplane Mode (or switch to **Offline ML Only** in Viva Demo) and confirm Scan (ML Kit OCR), SMS Analyze (TF-IDF + LogReg ML), Context Risk Guard, and all 4 Viva Demo scenarios work offline without crashing.
+- [ ] **FastAPI Server mode**: Start `uvicorn main:app --app-dir backend --host 0.0.0.0 --port 8000`, switch to **FastAPI Server**, tap **Test Server**, and run Scenarios 01, 02, and 04.
 - [ ] **Hindi TTS missing**: Disable or uninstall Hindi TTS voice data on the test device, trigger a Hindi alert, and verify the app falls back to `Locale.US` without crashing.
 - [ ] **Emergency overlay trigger**: In **Guard**, enable both simulation switches (or run Demo Scenario 03) with `COLLECT_REQUEST` and `refund@okaxis`, confirm `EmergencyRiskOverlay` opens, test **Speak Again**, **Block & Report**, and **Dismiss**.
 
@@ -458,21 +515,20 @@ Because ViewModel flows, notification listening, TTS, and Gemini calls are not c
 
 The limitations below reflect the current implementation in code:
 
-- **Heuristic risk scoring**: `SecurityParsers.computeContextRisk` uses fixed additive weights (`+45` call, `+50` remote app, `+35` collect request, `+40` scam VPA) rather than a trained machine-learning model.
-- **No offline OCR or offline SMS fallback**: Screenshot verification and SMS analysis require network connectivity to Gemini via Firebase AI Logic. Even though local SMS heuristics run first, `VeriPayViewModel.analyzeSms` does not currently fall back to a local-only verdict when Gemini is unreachable.
+- **Synthetic/curated SMS training corpus**: `backend/models/train_scam_model.py` trains on a 600-sample labeled Indian smishing vs. genuine bank/hard-negative dataset generated in-repo for academic reproducibility. Production deployment should retrain on a larger, real-world crowdsourced Indian SMS corpus to prevent overfitting.
+- **Heuristic context-risk scoring**: `SecurityParsers.computeContextRisk` uses fixed additive weights (`+45` call, `+50` remote app, `+35` collect request, `+40` scam VPA) rather than a trained behavioral classifier.
+- **Voice Assistant requires network**: While screenshot OCR and SMS scam classification work fully offline via ML Kit and TF-IDF + LogReg, the open-ended Voice Shield Q&A dialog still requires internet connectivity for Gemini AI.
+- **PaddleOCR runs on the companion server**: Because PaddleOCR requires Python native runtimes, Android uses bundled **ML Kit Text Recognition** locally and connects to **PaddleOCR** when **FastAPI Server** mode is active.
 - **No automatic system-wide overlay over UPI apps**: `EmergencyRiskOverlay` is an in-app Compose `Dialog` shown only when a risk check is run inside VeriPay-AI. It does not draw over external apps like GPay, PhonePe, or Paytm.
 - **Remote-access check detects installation, not active sessions**: `DeviceContextHelper` checks whether AnyDesk, TeamViewer, QuickSupport, or RustDesk are *installed* via `PackageManager`, not whether screen sharing is actively running.
 - **VoIP call detection false positives**: Checking `AudioManager.MODE_IN_COMMUNICATION` can flag non-scam voice apps, conferencing tools, or games that hold communication audio mode.
 - **Permissive notification matching**: `BankNotificationListener` relies on package-name substring hints and keywords (`credited`, `received`, `paid you`, currency symbols). If a matched credit notification lacks a 12-digit UTR, it synthesizes a `LIVE<8 digits>` placeholder, sets `payerName` to `"UPI Customer"`, and logs a fixed `45L` ms latency.
 - **Pre-seeded demo records on first launch**: `VeriPayRepository.seedDemoDataIfEmpty()` inserts 5 sample `bank_alerts` (including UTR `412345678901` for ₹500), 10 sample `scam_vpas`, and 1 initial `risk_events` entry whenever those tables are empty.
-- **Local-only Scam VPA registry**: Reporting a VPA updates only the local Room database; there is no cloud sync or crowdsourced backend yet.
-- **Hidden auto-speak toggle**: `UserPreferences.autoSpeakAlerts` and `VeriPayViewModel.toggleAutoSpeak()` exist, but there is no UI toggle in the screens yet (always defaults to `true`).
 - **Release App Check site key**: Release builds require defining a `recaptcha_site_key` string resource; it is not yet bundled in `strings.xml`.
-- **Minimal automated test suite**: Only 3 `SecurityParsers` unit tests, 1 Robolectric test, and 1 template instrumented test exist.
 
 ### Planned Future Work
 
-- Add an on-device OCR fallback (such as ML Kit Text Recognition) and local-only SMS fallback mode so verification degrades gracefully offline.
+- Retrain the TF-IDF + Logistic Regression (or compact distilled transformer) SMS classifier on a larger real-world Indian smishing dataset with Hindi/Hinglish Devanagari text.
 - Add a UI setting for toggling auto-speak and clearing pre-seeded demo data for production use.
-- Expand automated unit and Compose UI test coverage across `VeriPayViewModel`, Room DAO, and screens.
-- Explore privacy-preserving, opt-in backend synchronization for community-reported scam VPAs.
+- Expand automated Compose UI and ViewModel test coverage across all screens and Room DAOs.
+- Add authenticated synchronization of community-reported scam VPAs between Android clients and the FastAPI backend.

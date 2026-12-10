@@ -18,9 +18,14 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.CloudDone
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.DocumentScanner
+import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.PhonelinkLock
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Science
@@ -30,11 +35,20 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,11 +58,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.local.RiskEventEntity
+import com.example.domain.AnalysisEngineMode
 import com.example.domain.AppLanguage
 import com.example.domain.DemoMetricEntry
+import com.example.domain.MlModelMetadata
+import com.example.domain.ServerHealthState
 import com.example.ui.theme.JetBrainsMonoFamily
 import com.example.ui.theme.LocalVeriPayColors
+import java.util.Locale
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun VivaDemoScreen(
     language: AppLanguage,
@@ -58,7 +77,14 @@ fun VivaDemoScreen(
     onSimulateGenuineCredit: () -> Unit,
     onSimulateFakeScreenshot: () -> Unit,
     onSimulateCallCollectScam: () -> Unit,
-    onSimulatePhishingSms: () -> Unit
+    onSimulatePhishingSms: () -> Unit,
+    engineMode: AnalysisEngineMode = AnalysisEngineMode.HYBRID_ML_GEMINI,
+    fastApiBaseUrl: String = "http://10.0.2.2:8000",
+    mlModelMetadata: MlModelMetadata = MlModelMetadata(),
+    serverHealthState: ServerHealthState = ServerHealthState.Idle,
+    onEngineModeSelected: (AnalysisEngineMode) -> Unit = {},
+    onFastApiBaseUrlSaved: (String) -> Unit = {},
+    onTestServerConnection: (String) -> Unit = {}
 ) {
     val semantic = LocalVeriPayColors.current
     val isHindi = language == AppLanguage.HINDI
@@ -117,6 +143,254 @@ fun VivaDemoScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                             )
+                        }
+                    }
+                }
+            }
+
+            // Analysis Engine & Trained ML Model Card
+            item {
+                var urlDraft by remember { mutableStateOf(fastApiBaseUrl) }
+                LaunchedEffect(fastApiBaseUrl) {
+                    if (urlDraft != fastApiBaseUrl) {
+                        urlDraft = fastApiBaseUrl
+                    }
+                }
+
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("analysis_engine_card"),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Filled.Memory,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Column {
+                                Text(
+                                    text = if (isHindi) "विश्लेषण इंजन (ML + OCR + AI)" else "Analysis Engine (ML + OCR + AI)",
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                                )
+                                Text(
+                                    text = if (isHindi) {
+                                        "ऑन-डिवाइस TF-IDF ML और ML Kit OCR हमेशा तैयार हैं; वैकल्पिक Gemini या FastAPI चुनें।"
+                                    } else {
+                                        "On-device TF-IDF ML & ML Kit OCR always run offline; switch boost engine anytime."
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            FilterChip(
+                                selected = engineMode == AnalysisEngineMode.HYBRID_ML_GEMINI,
+                                onClick = { onEngineModeSelected(AnalysisEngineMode.HYBRID_ML_GEMINI) },
+                                label = { Text(if (isHindi) "हाइब्रिड (ML + Gemini)" else "Hybrid (ML + Gemini)") },
+                                modifier = Modifier.testTag("engine_mode_hybrid")
+                            )
+                            FilterChip(
+                                selected = engineMode == AnalysisEngineMode.LOCAL_ML_ONLY,
+                                onClick = { onEngineModeSelected(AnalysisEngineMode.LOCAL_ML_ONLY) },
+                                label = { Text(if (isHindi) "ऑफ़लाइन ML" else "Offline ML Only") },
+                                modifier = Modifier.testTag("engine_mode_local_ml")
+                            )
+                            FilterChip(
+                                selected = engineMode == AnalysisEngineMode.FASTAPI_SERVER,
+                                onClick = { onEngineModeSelected(AnalysisEngineMode.FASTAPI_SERVER) },
+                                label = { Text(if (isHindi) "FastAPI सर्वर" else "FastAPI Server") },
+                                modifier = Modifier.testTag("engine_mode_fastapi")
+                            )
+                        }
+
+                        if (mlModelMetadata.vocabularySize > 0) {
+                            val boxColor = if (mlModelMetadata.provisional) {
+                                semantic.caution.copy(alpha = 0.12f)
+                            } else {
+                                semantic.safe.copy(alpha = 0.10f)
+                            }
+                            val textTint = if (mlModelMetadata.provisional) semantic.caution else semantic.safe
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = boxColor,
+                                border = BorderStroke(1.dp, textTint.copy(alpha = 0.45f)),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("ml_model_provenance_box")
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = "Smishing ML · ${mlModelMetadata.backend}",
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontFamily = JetBrainsMonoFamily,
+                                                fontWeight = FontWeight.Bold
+                                            ),
+                                            color = textTint
+                                        )
+                                        if (mlModelMetadata.provisional) {
+                                            Surface(
+                                                shape = RoundedCornerShape(6.dp),
+                                                color = semantic.caution,
+                                                modifier = Modifier.testTag("ml_provisional_badge")
+                                            ) {
+                                                Text(
+                                                    text = "PROVISIONAL",
+                                                    style = MaterialTheme.typography.labelSmall.copy(
+                                                        fontFamily = JetBrainsMonoFamily,
+                                                        fontWeight = FontWeight.Bold
+                                                    ),
+                                                    color = Color.White,
+                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                    Text(
+                                        text = String.format(
+                                            Locale.US,
+                                            "%d synthetic SMS · %d n-grams · Full F1 %.1f%% · Hard F1 %.1f%% · Thr %.2f",
+                                            mlModelMetadata.datasetSize,
+                                            mlModelMetadata.vocabularySize,
+                                            mlModelMetadata.f1Score * 100.0,
+                                            mlModelMetadata.hardF1Score * 100.0,
+                                            mlModelMetadata.threshold
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontFamily = JetBrainsMonoFamily
+                                        ),
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = if (mlModelMetadata.provisional) {
+                                            "Synthetic benchmark only (not real-world accuracy). Provisional fallback weights — rerun ml/train_smishing.py with scikit-learn before reporting."
+                                        } else {
+                                            "Synthetic benchmark only — test metrics do not represent real-world accuracy."
+                                        },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+
+                        if (engineMode == AnalysisEngineMode.FASTAPI_SERVER) {
+                            OutlinedTextField(
+                                value = urlDraft,
+                                onValueChange = { urlDraft = it },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("fastapi_url_input"),
+                                label = {
+                                    Text(if (isHindi) "FastAPI सर्वर URL (जैसे http://10.0.2.2:8000)" else "FastAPI Server URL (e.g. http://10.0.2.2:8000)")
+                                },
+                                singleLine = true,
+                                shape = RoundedCornerShape(12.dp)
+                            )
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                OutlinedButton(
+                                    onClick = { onFastApiBaseUrlSaved(urlDraft) },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp)
+                                        .testTag("fastapi_save_url_button"),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Text(if (isHindi) "URL सहेजें" else "Save URL")
+                                }
+                                Button(
+                                    onClick = { onTestServerConnection(urlDraft) },
+                                    enabled = serverHealthState !is ServerHealthState.Checking,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp)
+                                        .testTag("fastapi_test_button"),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    if (serverHealthState is ServerHealthState.Checking) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(18.dp),
+                                            strokeWidth = 2.dp,
+                                            color = MaterialTheme.colorScheme.onPrimary
+                                        )
+                                    } else {
+                                        Text(if (isHindi) "कनेक्शन जांचें" else "Test Server")
+                                    }
+                                }
+                            }
+
+                            when (serverHealthState) {
+                                ServerHealthState.Idle -> Unit
+                                ServerHealthState.Checking -> {
+                                    Text(
+                                        text = if (isHindi) "FastAPI सर्वर से जुड़ रहे हैं..." else "Checking FastAPI /health endpoint...",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                is ServerHealthState.Connected -> {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            imageVector = Icons.Filled.CloudDone,
+                                            contentDescription = null,
+                                            tint = semantic.safe,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        val ocrLabel = if (serverHealthState.paddleOcrReady) "PaddleOCR Ready" else "OCR Fallback"
+                                        val f1Text = serverHealthState.modelF1?.let {
+                                            String.format(Locale.US, " · F1 %.1f%%", it * 100.0)
+                                        }.orEmpty()
+                                        Text(
+                                            text = "Connected · $ocrLabel$f1Text",
+                                            style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMonoFamily),
+                                            color = semantic.safe
+                                        )
+                                    }
+                                }
+                                is ServerHealthState.Unreachable -> {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            imageVector = Icons.Filled.CloudOff,
+                                            contentDescription = null,
+                                            tint = semantic.danger,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            text = "Offline (${serverHealthState.reason}) — auto-fallback to On-Device ML",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = semantic.danger
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }

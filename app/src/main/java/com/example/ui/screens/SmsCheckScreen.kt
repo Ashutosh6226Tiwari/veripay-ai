@@ -1,5 +1,10 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +30,7 @@ import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.GppBad
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -49,6 +55,7 @@ import com.example.R
 import com.example.domain.AppLanguage
 import com.example.domain.CapturedSmsPreview
 import com.example.domain.SmsUiState
+import com.example.domain.SmsVerdictLevel
 import com.example.ui.theme.JetBrainsMonoFamily
 import com.example.ui.theme.LocalVeriPayColors
 import java.util.Locale
@@ -100,14 +107,14 @@ fun SmsCheckScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = if (isHindi) "SMS धोखाधड़ी जांच (DLT + Gemini AI)" else "Phishing SMS Analyzer",
+                        text = if (isHindi) "SMS धोखाधड़ी जांच (DLT + ML + AI)" else "Phishing SMS Analyzer",
                         style = MaterialTheme.typography.headlineSmall
                     )
                     Text(
                         text = if (isHindi) {
-                            "संदिग्ध बैंक या KYC मैसेज यहाँ पेस्ट करें। हम भारतीय DLT सेंडर आईडी और फिशिंग लिंक जांचते हैं।"
+                            "संदिग्ध बैंक या KYC मैसेज यहाँ पेस्ट करें। यह भारतीय DLT नियम, ऑन-डिवाइस TF-IDF ML मॉडल और वैकल्पिक Gemini से जांचता है।"
                         } else {
-                            "Paste any suspicious bank, KYC, or refund SMS. Checks Indian DLT sender format + Gemini scam NLP."
+                            "Paste any suspicious bank, KYC, or refund SMS. Runs Indian DLT rules + trained TF-IDF Logistic Regression ML (with optional Gemini boost)."
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -192,7 +199,7 @@ fun SmsCheckScreen(
                             Icon(Icons.Filled.Search, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = if (isHindi) "AI से SMS जांचें" else "Analyze SMS with Gemini AI",
+                                text = if (isHindi) "ML + DLT से SMS जांचें" else "Analyze SMS (ML + DLT)",
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                             )
                         }
@@ -217,7 +224,7 @@ fun SmsCheckScreen(
                                 CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.5.dp)
                                 Spacer(modifier = Modifier.width(14.dp))
                                 Text(
-                                    text = if (isHindi) "DLT और Gemini AI से SMS जांचा जा रहा है..." else "Checking Indian DLT rules & Gemini scam signals...",
+                                    text = if (isHindi) "DLT और ML मॉडल से SMS जांचा जा रहा है..." else "Checking Indian DLT rules & ML scam signals...",
                                     style = MaterialTheme.typography.titleSmall
                                 )
                             }
@@ -252,6 +259,7 @@ fun SmsCheckScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SmsVerdictCard(
     result: SmsUiState.Result,
@@ -259,9 +267,31 @@ private fun SmsVerdictCard(
     onSpeakAgain: () -> Unit
 ) {
     val semantic = LocalVeriPayColors.current
-    val accent = if (result.isScam) semantic.danger else semantic.safe
-    val bg = if (result.isScam) semantic.dangerContainer else semantic.safeContainer
-    val onBg = if (result.isScam) semantic.onDangerContainer else semantic.onSafeContainer
+    val accent = when (result.verdictLevel) {
+        SmsVerdictLevel.SCAM -> semantic.danger
+        SmsVerdictLevel.POSSIBLE_SCAM -> semantic.caution
+        SmsVerdictLevel.SAFE -> semantic.safe
+    }
+    val bg = when (result.verdictLevel) {
+        SmsVerdictLevel.SCAM -> semantic.dangerContainer
+        SmsVerdictLevel.POSSIBLE_SCAM -> semantic.cautionContainer
+        SmsVerdictLevel.SAFE -> semantic.safeContainer
+    }
+    val onBg = when (result.verdictLevel) {
+        SmsVerdictLevel.SCAM -> semantic.onDangerContainer
+        SmsVerdictLevel.POSSIBLE_SCAM -> semantic.onCautionContainer
+        SmsVerdictLevel.SAFE -> semantic.onSafeContainer
+    }
+    val headerIcon = when (result.verdictLevel) {
+        SmsVerdictLevel.SCAM -> Icons.Filled.GppBad
+        SmsVerdictLevel.POSSIBLE_SCAM -> Icons.Filled.Warning
+        SmsVerdictLevel.SAFE -> Icons.Filled.VerifiedUser
+    }
+    val headerTitle = when (result.verdictLevel) {
+        SmsVerdictLevel.SCAM -> if (isHindi) "धोखाधड़ी संदेश (SCAM SMS)" else "PHISHING / SCAM SMS"
+        SmsVerdictLevel.POSSIBLE_SCAM -> if (isHindi) "संभावित धोखाधड़ी (POSSIBLE SCAM)" else "POSSIBLE SCAM — CAUTION"
+        SmsVerdictLevel.SAFE -> if (isHindi) "सुरक्षित संदेश (SAFE SMS)" else "GENUINE / SAFE SMS"
+    }
     val confidencePercent = (result.confidence * 100).toInt().coerceIn(0, 100)
 
     Card(
@@ -281,7 +311,7 @@ private fun SmsVerdictCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = if (result.isScam) Icons.Filled.GppBad else Icons.Filled.VerifiedUser,
+                    imageVector = headerIcon,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(30.dp)
@@ -289,18 +319,14 @@ private fun SmsVerdictCard(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = if (result.isScam) {
-                            if (isHindi) "धोखाधड़ी संदेश (SCAM SMS)" else "PHISHING / SCAM SMS"
-                        } else {
-                            if (isHindi) "सुरक्षित संदेश (SAFE SMS)" else "GENUINE / SAFE SMS"
-                        },
+                        text = headerTitle,
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                         color = Color.White
                     )
                     Text(
-                        text = "Confidence $confidencePercent% · ${result.latencyMs} ms",
+                        text = "${result.verdictSource} · $confidencePercent% · ${result.latencyMs} ms",
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
-                        color = Color.White.copy(alpha = 0.9f)
+                        color = Color.White.copy(alpha = 0.92f)
                     )
                 }
             }
@@ -309,11 +335,92 @@ private fun SmsVerdictCard(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                // Source pill & optional live second-opinion spinner
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = accent.copy(alpha = 0.16f),
+                        modifier = Modifier.testTag("sms_verdict_source_badge")
+                    ) {
+                        Text(
+                            text = result.verdictSource,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontFamily = JetBrainsMonoFamily,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            color = accent,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                        )
+                    }
+
+                    AnimatedVisibility(
+                        visible = result.isFetchingSecondOpinion,
+                        enter = fadeIn() + expandVertically(),
+                        exit = fadeOut() + shrinkVertically()
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.testTag("sms_second_opinion_progress")
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(14.dp),
+                                strokeWidth = 2.dp,
+                                color = accent
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = if (isHindi) "AI दूसरी राय ली जा रही है…" else "Getting AI second opinion…",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = onBg
+                            )
+                        }
+                    }
+                }
+
                 Text(
                     text = if (isHindi) result.hindiWarning else result.englishWarning,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = onBg
                 )
+
+                val disagreementText = if (isHindi) result.disagreementNoteHindi else result.disagreementNoteEnglish
+                AnimatedVisibility(
+                    visible = !disagreementText.isNullOrBlank(),
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically()
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = semantic.caution.copy(alpha = 0.16f),
+                        border = BorderStroke(1.dp, semantic.caution),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("sms_disagreement_note")
+                    ) {
+                        Text(
+                            text = disagreementText.orEmpty(),
+                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                            color = semantic.onCautionContainer,
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
+                }
+
+                if (!result.escalationReason.isNullOrBlank() && (result.usedGemini || result.isFetchingSecondOpinion)) {
+                    Text(
+                        text = if (isHindi) {
+                            "दूसरी राय का कारण: ${result.escalationReason}"
+                        } else {
+                            "Second-opinion trigger: ${result.escalationReason}"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = onBg.copy(alpha = 0.8f)
+                    )
+                }
 
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(
@@ -363,6 +470,69 @@ private fun SmsVerdictCard(
                                     text = "UTR $it",
                                     style = MaterialTheme.typography.titleSmall.copy(fontFamily = JetBrainsMonoFamily)
                                 )
+                            }
+                        }
+                    }
+                }
+
+                if (result.mlProbability != null || result.topFeatures.isNotEmpty()) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            result.mlProbability?.let { prob ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = if (isHindi) "TF-IDF + LogReg ML स्कोर" else "TF-IDF + LogReg ML Score",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        text = "${(prob * 100).toInt()}% scam risk",
+                                        style = MaterialTheme.typography.labelMedium.copy(
+                                            fontFamily = JetBrainsMonoFamily,
+                                            fontWeight = FontWeight.Bold
+                                        ),
+                                        color = if (prob >= 0.5) semantic.danger else semantic.safe
+                                    )
+                                }
+                            }
+                            if (result.topFeatures.isNotEmpty()) {
+                                Text(
+                                    text = if (isHindi) "मुख्य ML संकेत (Top n-grams):" else "Top ML Risk Tokens:",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    result.topFeatures.forEach { token ->
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = accent.copy(alpha = 0.14f)
+                                        ) {
+                                            Text(
+                                                text = token,
+                                                style = MaterialTheme.typography.labelSmall.copy(
+                                                    fontFamily = JetBrainsMonoFamily,
+                                                    fontWeight = FontWeight.SemiBold
+                                                ),
+                                                color = accent,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
