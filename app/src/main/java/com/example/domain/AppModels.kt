@@ -30,14 +30,28 @@ enum class RiskLevel {
     CRITICAL
 }
 
+enum class SmsVerdictLevel {
+    SAFE,
+    POSSIBLE_SCAM,
+    SCAM
+}
+
 data class MlModelMetadata(
-    val trainer: String = "TF-IDF + LogisticRegression",
+    val trainer: String = "TF-IDF (Word 1-2 + Char 3-5) + LogReg",
+    val backend: String = "unknown",
+    val provisional: Boolean = false,
+    val datasetIsSynthetic: Boolean = true,
+    val syntheticDisclaimer: String = "Synthetic benchmark only; does not represent real-world accuracy.",
     val datasetSize: Int = 0,
     val vocabularySize: Int = 0,
     val precision: Double = 0.0,
     val recall: Double = 0.0,
     val f1Score: Double = 0.0,
-    val accuracy: Double = 0.0
+    val hardF1Score: Double = 0.0,
+    val accuracy: Double = 0.0,
+    val threshold: Double = 0.50,
+    val escalationLow: Double = 0.30,
+    val escalationHigh: Double = 0.70
 )
 
 sealed interface ServerHealthState {
@@ -89,6 +103,7 @@ sealed interface SmsUiState {
     data object Analyzing : SmsUiState
     data class Result(
         val isScam: Boolean,
+        val verdictLevel: SmsVerdictLevel = if (isScam) SmsVerdictLevel.SCAM else SmsVerdictLevel.SAFE,
         val confidence: Double,
         val senderId: String,
         val isDltValid: Boolean,
@@ -101,7 +116,12 @@ sealed interface SmsUiState {
         val usedGemini: Boolean,
         val mlProbability: Double? = null,
         val topFeatures: List<String> = emptyList(),
-        val engineLabel: String = "TF-IDF + LogReg ML"
+        val engineLabel: String = "On-device check",
+        val verdictSource: String = "On-device check",
+        val isFetchingSecondOpinion: Boolean = false,
+        val disagreementNoteEnglish: String? = null,
+        val disagreementNoteHindi: String? = null,
+        val escalationReason: String? = null
     ) : SmsUiState
     data class Error(val message: String, val latencyMs: Long) : SmsUiState
 }

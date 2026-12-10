@@ -37,11 +37,12 @@ import com.example.domain.SecurityParsers
 import com.example.domain.ServerHealthState
 import com.example.domain.ShieldMode
 import com.example.domain.SmsUiState
+import com.example.domain.SmsVerdictLevel
 import com.example.domain.VoiceUiState
-import com.example.ml.OnDeviceMlPrediction
 import com.example.ml.OnDeviceOcrEngine
 import com.example.ml.OnDeviceOcrExtraction
-import com.example.ml.OnDeviceSmsClassifier
+import com.example.ml.SmishingClassifier
+import com.example.ml.SmishingPrediction
 import com.example.network.FastApiSecurityClient
 import com.example.service.DeviceContextHelper
 import com.example.service.LiveShieldNotificationEvent
@@ -67,7 +68,7 @@ class VeriPayViewModel(
     private val prefsRepository: UserPreferencesRepository,
     private val geminiService: GeminiSecurityService,
     private val voiceEngine: VoiceAlertEngine,
-    private val smsClassifier: OnDeviceSmsClassifier? = OnDeviceSmsClassifier.fromAssets(appContext),
+    private val smsClassifier: SmishingClassifier? = SmishingClassifier.fromAssets(appContext),
     private val ocrEngine: OnDeviceOcrEngine = OnDeviceOcrEngine(),
     private val fastApiClient: FastApiSecurityClient = FastApiSecurityClient()
 ) : ViewModel() {
@@ -529,26 +530,64 @@ class VeriPayViewModel(
             _smsState.value = SmsUiState.Analyzing
 
             val localHeuristic = SecurityParsers.evaluateSmsHeuristics(sender, trimmedMessage)
-            val mlPrediction = smsClassifier?.predict(sender, trimmedMessage)
+            val mlPrediction = smsClassifier?.predict(trimmedMessage)
+            val escalationLow = smsClassifier?.escalationLow ?: 0.30
+            val escalationHigh = smsClassifier?.escalationHigh ?: 0.70
 
             try {
-                val result: SmsUiState.Result = when (engineMode) {
-                    AnalysisEngineMode.LOCAL_ML_ONLY -> {
-                        buildLocalSmsResult(
-                            sender = sender,
-                            localHeuristic = localHeuristic,
-                            mlPrediction = mlPrediction,
-                            startMs = startMs,
-                            engineLabel = "On-Device TF-IDF + LogReg ML"
+                // Step 1: Instant, offline on-device check (always runs first)
+                val mlProb = mlPrediction?.probability
+                val rulesSayScam = localHeuristic.heuristicScore >= 0.70
+                val mlSaysScam = mlPrediction?.isScam == true
+                val inUncertaintyBand = mlProb != null && mlProb in escalationLow..escalationHigh
+                val rulesDisagreeWithMl = mlPrediction != null && (rulesSayScam != mlSaysScam)
+
+                val escalationReason = buildList {
+                    if (inUncertaintyBand && mlProb != null) {
+                        add(
+                            "ML probability ${(mlProb * 100).toInt()}% is in uncertainty band " +
+                                "[${(escalationLow * 100).toInt()}%-${(escalationHigh * 100).toInt()}%]"
                         )
                     }
+                    if (rulesDisagreeWithMl) {
+                        add("DLT/URL rules disagree with on-device ML verdict")
+                    }
+                }.joinToString("; ").ifBlank { null }
+
+                val shouldEscalateToGemini =
+                    engineMode == AnalysisEngineMode.HYBRID_ML_GEMINI &&
+                        (inUncertaintyBand || rulesDisagreeWithMl)
+
+                val step1Result = buildOnDeviceSmsResult(
+                    sender = sender,
+                    localHeuristic = localHeuristic,
+                    mlPrediction = mlPrediction,
+                    escalationLow = escalationLow,
+                    escalationHigh = escalationHigh,
+                    startMs = startMs,
+                    isFetchingSecondOpinion = shouldEscalateToGemini,
+                    escalationReason = escalationReason
+                )
+
+                val finalResult: SmsUiState.Result = when (engineMode) {
+                    AnalysisEngineMode.LOCAL_ML_ONLY -> step1Result
 
                     AnalysisEngineMode.FASTAPI_SERVER -> {
+                        // Show instant on-device verdict immediately while contacting optional server
+                        _smsState.value = step1Result
                         try {
                             val serverResp = fastApiClient.analyzeSms(fastApiUrl, sender, trimmedMessage)
                             val latencyMs = (SystemClock.elapsedRealtime() - startMs).coerceAtLeast(1L)
+                            val serverLevel = if (serverResp.isScam) {
+                                SmsVerdictLevel.SCAM
+                            } else if (step1Result.verdictLevel != SmsVerdictLevel.SAFE) {
+                                SmsVerdictLevel.POSSIBLE_SCAM
+                            } else {
+                                SmsVerdictLevel.SAFE
+                            }
                             SmsUiState.Result(
-                                isScam = serverResp.isScam,
+                                isScam = serverLevel != SmsVerdictLevel.SAFE,
+                                verdictLevel = serverLevel,
                                 confidence = serverResp.confidence,
                                 senderId = sender.ifBlank { "Unknown" },
                                 isDltValid = serverResp.isDltValid,
@@ -561,104 +600,186 @@ class VeriPayViewModel(
                                 usedGemini = false,
                                 mlProbability = serverResp.mlProbability,
                                 topFeatures = serverResp.topFeatures,
-                                engineLabel = serverResp.engine
+                                engineLabel = serverResp.engine,
+                                verdictSource = serverResp.engine
                             )
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            Log.w(TAG, "FastAPI SMS analyzer unreachable, falling back to on-device ML", e)
-                            buildLocalSmsResult(
-                                sender = sender,
-                                localHeuristic = localHeuristic,
-                                mlPrediction = mlPrediction,
-                                startMs = startMs,
-                                engineLabel = "On-Device TF-IDF ML (Server Offline Fallback)"
-                            )
+                            Log.w(TAG, "FastAPI SMS analyzer unreachable, keeping on-device verdict", e)
+                            step1Result.copy(isFetchingSecondOpinion = false)
                         }
                     }
 
                     AnalysisEngineMode.HYBRID_ML_GEMINI -> {
-                        val enrichedFlags = buildList {
-                            addAll(localHeuristic.flags)
-                            if (mlPrediction != null) {
-                                add("Local TF-IDF ML scam score: ${(mlPrediction.probability * 100).toInt()}%")
+                        // Always display Step 1 on-device verdict immediately
+                        _smsState.value = step1Result
+                        if (!shouldEscalateToGemini) {
+                            step1Result
+                        } else {
+                            // Speak & vibrate immediately on Step 1 if on-device already flagged risk
+                            if (step1Result.verdictLevel != SmsVerdictLevel.SAFE) {
+                                if (preferences.value.autoSpeakAlerts) {
+                                    val spokenNow = if (lang == AppLanguage.HINDI) step1Result.hindiWarning else step1Result.englishWarning
+                                    voiceEngine.speak(spokenNow, lang)
+                                }
+                                if (step1Result.verdictLevel == SmsVerdictLevel.SCAM) {
+                                    voiceEngine.vibrateEmergency()
+                                }
                             }
-                        }
-                        try {
-                            val aiResult = geminiService.analyzeSms(
-                                sender = sender,
-                                message = trimmedMessage,
-                                localFlags = enrichedFlags
-                            )
-                            val latencyMs = (SystemClock.elapsedRealtime() - startMs).coerceAtLeast(1L)
-                            val mlProb = mlPrediction?.probability
-                            val combinedScam = aiResult.isScam ||
-                                (mlPrediction?.isScam == true) ||
-                                localHeuristic.heuristicScore >= 0.70
-                            val combinedConfidence = if (combinedScam) {
-                                maxOf(aiResult.confidence, mlProb ?: 0.0, localHeuristic.heuristicScore)
-                            } else {
-                                maxOf(aiResult.confidence, 1.0 - (mlProb ?: 0.1))
-                            }.coerceIn(0.05, 0.99)
+                            // Step 2: Optional Gemini second opinion ONLY for uncertainty band or rule/ML disagreement
+                            val enrichedFlags = buildList {
+                                addAll(localHeuristic.flags)
+                                if (mlProb != null) {
+                                    add("On-device TF-IDF ML scam score: ${(mlProb * 100).toInt()}%")
+                                }
+                                if (escalationReason != null) {
+                                    add("Escalation reason: $escalationReason")
+                                }
+                            }
+                            try {
+                                val aiResult = geminiService.analyzeSms(
+                                    sender = sender,
+                                    message = trimmedMessage,
+                                    localFlags = enrichedFlags
+                                )
+                                val latencyMs = (SystemClock.elapsedRealtime() - startMs).coerceAtLeast(1L)
+                                val onDeviceWarned = step1Result.verdictLevel != SmsVerdictLevel.SAFE
 
-                            SmsUiState.Result(
-                                isScam = combinedScam,
-                                confidence = combinedConfidence,
-                                senderId = sender.ifBlank { "Unknown" },
-                                isDltValid = localHeuristic.isDltValid,
-                                extractedUtr = localHeuristic.extractedUtr,
-                                extractedAmount = localHeuristic.extractedAmount,
-                                flags = (aiResult.flags + localHeuristic.flags).distinct(),
-                                englishWarning = aiResult.englishWarning,
-                                hindiWarning = aiResult.hindiWarning,
-                                latencyMs = latencyMs,
-                                usedGemini = true,
-                                mlProbability = mlProb,
-                                topFeatures = mlPrediction?.topFeatures ?: emptyList(),
-                                engineLabel = "TF-IDF ML + Gemini Boost"
-                            )
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            Log.w(TAG, "Gemini SMS boost unavailable, using on-device TF-IDF ML", e)
-                            buildLocalSmsResult(
-                                sender = sender,
-                                localHeuristic = localHeuristic,
-                                mlPrediction = mlPrediction,
-                                startMs = startMs,
-                                engineLabel = "On-Device TF-IDF ML (Offline Fallback)"
-                            )
+                                // Safety rule: Gemini may raise a warning, NEVER silently remove one.
+                                val mergedLevel: SmsVerdictLevel
+                                val disagreementEn: String?
+                                val disagreementHi: String?
+                                val finalEnWarning: String
+                                val finalHiWarning: String
+
+                                when {
+                                    aiResult.isScam -> {
+                                        mergedLevel = SmsVerdictLevel.SCAM
+                                        disagreementEn = null
+                                        disagreementHi = null
+                                        finalEnWarning = aiResult.englishWarning
+                                        finalHiWarning = aiResult.hindiWarning
+                                    }
+                                    onDeviceWarned -> {
+                                        mergedLevel = SmsVerdictLevel.POSSIBLE_SCAM
+                                        disagreementEn =
+                                            "On-device check flagged scam signals, while the AI second opinion leaned safe. " +
+                                                "Keeping a Possible Scam caution — verify directly in your official bank app."
+                                        disagreementHi =
+                                            "ऑन-डिवाइस जांच ने धोखाधड़ी के संकेत पकड़े, जबकि AI दूसरी राय इसे सुरक्षित मानती है। " +
+                                                "सावधानी के लिए संभावित धोखाधड़ी चेतावनी रखी गई है — आधिकारिक बैंक ऐप में जांचें।"
+                                        finalEnWarning =
+                                            "Possible Scam! On-device check detected risk cues even though AI second opinion leaned safe. " +
+                                                "Do not click links or share OTP/UPI PIN."
+                                        finalHiWarning =
+                                            "संभावित धोखाधड़ी! ऑन-डिवाइस जांच में जोखिम संकेत मिले हैं। किसी लिंक पर क्लिक न करें और OTP या UPI PIN न बताएं।"
+                                    }
+                                    else -> {
+                                        mergedLevel = SmsVerdictLevel.SAFE
+                                        disagreementEn = null
+                                        disagreementHi = null
+                                        finalEnWarning = aiResult.englishWarning
+                                        finalHiWarning = aiResult.hindiWarning
+                                    }
+                                }
+
+                                val mergedIsScam = mergedLevel != SmsVerdictLevel.SAFE
+                                val mergedConfidence = when (mergedLevel) {
+                                    SmsVerdictLevel.SCAM -> maxOf(aiResult.confidence, mlProb ?: 0.0, localHeuristic.heuristicScore)
+                                    SmsVerdictLevel.POSSIBLE_SCAM -> maxOf(mlProb ?: 0.50, localHeuristic.heuristicScore, 0.55)
+                                    SmsVerdictLevel.SAFE -> maxOf(aiResult.confidence, 1.0 - (mlProb ?: 0.15))
+                                }.coerceIn(0.05, 0.99)
+
+                                SmsUiState.Result(
+                                    isScam = mergedIsScam,
+                                    verdictLevel = mergedLevel,
+                                    confidence = mergedConfidence,
+                                    senderId = sender.ifBlank { "Unknown" },
+                                    isDltValid = localHeuristic.isDltValid,
+                                    extractedUtr = localHeuristic.extractedUtr,
+                                    extractedAmount = localHeuristic.extractedAmount,
+                                    flags = (aiResult.flags + localHeuristic.flags).distinct(),
+                                    englishWarning = finalEnWarning,
+                                    hindiWarning = finalHiWarning,
+                                    latencyMs = latencyMs,
+                                    usedGemini = true,
+                                    mlProbability = mlProb,
+                                    topFeatures = mlPrediction?.topFeatures ?: emptyList(),
+                                    engineLabel = "On-device check + AI second opinion",
+                                    verdictSource = "On-device check + AI second opinion",
+                                    isFetchingSecondOpinion = false,
+                                    disagreementNoteEnglish = disagreementEn,
+                                    disagreementNoteHindi = disagreementHi,
+                                    escalationReason = escalationReason
+                                )
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                // Offline or AI failure: keep Step 1 on-device verdict intact with NO error screen
+                                Log.w(TAG, "Gemini second opinion unavailable, keeping Step 1 on-device verdict", e)
+                                step1Result.copy(isFetchingSecondOpinion = false)
+                            }
                         }
                     }
                 }
 
-                _smsState.value = result
+                _smsState.value = finalResult
+
+                val riskLevelStr = when (finalResult.verdictLevel) {
+                    SmsVerdictLevel.SCAM -> "CRITICAL"
+                    SmsVerdictLevel.POSSIBLE_SCAM -> "MEDIUM"
+                    SmsVerdictLevel.SAFE -> "LOW"
+                }
+                val riskScoreInt = when (finalResult.verdictLevel) {
+                    SmsVerdictLevel.SCAM -> (finalResult.confidence * 100).toInt().coerceIn(70, 99)
+                    SmsVerdictLevel.POSSIBLE_SCAM -> (finalResult.confidence * 100).toInt().coerceIn(45, 75)
+                    SmsVerdictLevel.SAFE -> 10
+                }
+                val eventTypeStr = when (finalResult.verdictLevel) {
+                    SmsVerdictLevel.SCAM -> "PHISHING_SMS_DETECTED"
+                    SmsVerdictLevel.POSSIBLE_SCAM -> "POSSIBLE_SCAM_SMS_CAUTION"
+                    SmsVerdictLevel.SAFE -> "SMS_VERIFIED_SAFE"
+                }
 
                 repository.logRiskEvent(
-                    eventType = if (result.isScam) "PHISHING_SMS_DETECTED" else "SMS_VERIFIED_SAFE",
-                    riskScore = if (result.isScam) (result.confidence * 100).toInt().coerceIn(60, 99) else 10,
-                    riskLevel = if (result.isScam) "CRITICAL" else "LOW",
-                    hindiWarning = result.hindiWarning,
-                    englishWarning = result.englishWarning,
-                    latencyMs = result.latencyMs
+                    eventType = eventTypeStr,
+                    riskScore = riskScoreInt,
+                    riskLevel = riskLevelStr,
+                    hindiWarning = finalResult.hindiWarning,
+                    englishWarning = finalResult.englishWarning,
+                    latencyMs = finalResult.latencyMs
                 )
 
                 if (demoScenarioLabel != null) {
+                    val outcomeBadge = when (finalResult.verdictLevel) {
+                        SmsVerdictLevel.SCAM -> "SCAM ${(finalResult.confidence * 100).toInt()}%"
+                        SmsVerdictLevel.POSSIBLE_SCAM -> "POSSIBLE SCAM"
+                        SmsVerdictLevel.SAFE -> "SAFE"
+                    }
                     recordDemoMetric(
                         DemoMetricEntry(
                             scenarioTitle = demoScenarioLabel,
-                            outcomeBadge = if (result.isScam) "SCAM ${(result.confidence * 100).toInt()}%" else "SAFE",
-                            isThreatBlocked = result.isScam,
-                            latencyMs = result.latencyMs
+                            outcomeBadge = outcomeBadge,
+                            isThreatBlocked = finalResult.verdictLevel != SmsVerdictLevel.SAFE,
+                            latencyMs = finalResult.latencyMs
                         )
                     )
                 }
 
-                if (preferences.value.autoSpeakAlerts) {
-                    val spoken = if (lang == AppLanguage.HINDI) result.hindiWarning else result.englishWarning
+                val alreadySpokeStep1 =
+                    engineMode == AnalysisEngineMode.HYBRID_ML_GEMINI &&
+                        shouldEscalateToGemini &&
+                        step1Result.verdictLevel != SmsVerdictLevel.SAFE
+                val verdictChangedAfterStep1 = finalResult.verdictLevel != step1Result.verdictLevel
+
+                if (preferences.value.autoSpeakAlerts && (!alreadySpokeStep1 || verdictChangedAfterStep1)) {
+                    val spoken = if (lang == AppLanguage.HINDI) finalResult.hindiWarning else finalResult.englishWarning
                     voiceEngine.speak(spoken, lang)
                 }
-                if (result.isScam) {
+                if (finalResult.verdictLevel == SmsVerdictLevel.SCAM &&
+                    (!alreadySpokeStep1 || step1Result.verdictLevel != SmsVerdictLevel.SCAM)
+                ) {
                     voiceEngine.vibrateEmergency()
                 }
             } catch (e: CancellationException) {
@@ -674,42 +795,83 @@ class VeriPayViewModel(
         }
     }
 
-    private fun buildLocalSmsResult(
+    private fun buildOnDeviceSmsResult(
         sender: String,
         localHeuristic: SecurityParsers.LocalSmsHeuristic,
-        mlPrediction: OnDeviceMlPrediction?,
+        mlPrediction: SmishingPrediction?,
+        escalationLow: Double,
+        escalationHigh: Double,
         startMs: Long,
-        engineLabel: String
+        isFetchingSecondOpinion: Boolean,
+        escalationReason: String?
     ): SmsUiState.Result {
         val latencyMs = (SystemClock.elapsedRealtime() - startMs).coerceAtLeast(1L)
         val mlProb = mlPrediction?.probability
-        val isScam = (mlPrediction?.isScam == true) || localHeuristic.heuristicScore >= 0.70
-        val confidence = if (isScam) {
-            maxOf(mlProb ?: 0.0, localHeuristic.heuristicScore)
-        } else {
-            maxOf(1.0 - (mlProb ?: 0.10), 1.0 - localHeuristic.heuristicScore)
+        val mlThreshold = mlPrediction?.threshold ?: 0.50
+
+        // Hard-rule safety override: if multiple hard rule signals fire together
+        // (e.g., non-DLT / personal 10-digit sender + short link + urgency words, or heuristicScore >= 0.70),
+        // enforce at least POSSIBLE_SCAM even if ML probability is low.
+        val hasPersonalOrNonDltSender = localHeuristic.flags.any {
+            it.contains("10-digit", ignoreCase = true) || it.contains("non-DLT", ignoreCase = true)
+        }
+        val hasSuspiciousLink = localHeuristic.flags.any { it.contains("URL", ignoreCase = true) }
+        val hasUrgencyOrPin = localHeuristic.flags.any {
+            it.contains("Urgency", ignoreCase = true) || it.contains("PIN", ignoreCase = true)
+        }
+        val hardRuleOverride = localHeuristic.heuristicScore >= 0.70 ||
+            (hasPersonalOrNonDltSender && hasSuspiciousLink && hasUrgencyOrPin) ||
+            (localHeuristic.flags.size >= 2 && (hasSuspiciousLink || hasPersonalOrNonDltSender))
+
+        val verdictLevel = when {
+            mlProb == null -> when {
+                localHeuristic.heuristicScore >= 0.70 -> SmsVerdictLevel.SCAM
+                hardRuleOverride -> SmsVerdictLevel.POSSIBLE_SCAM
+                else -> SmsVerdictLevel.SAFE
+            }
+            mlProb > escalationHigh -> SmsVerdictLevel.SCAM
+            mlProb >= mlThreshold -> {
+                if (localHeuristic.heuristicScore >= 0.70) SmsVerdictLevel.SCAM else SmsVerdictLevel.POSSIBLE_SCAM
+            }
+            hardRuleOverride -> SmsVerdictLevel.POSSIBLE_SCAM
+            else -> SmsVerdictLevel.SAFE
+        }
+
+        val isScam = verdictLevel != SmsVerdictLevel.SAFE
+        val confidence = when (verdictLevel) {
+            SmsVerdictLevel.SCAM -> maxOf(mlProb ?: 0.0, localHeuristic.heuristicScore)
+            SmsVerdictLevel.POSSIBLE_SCAM -> maxOf(mlProb ?: 0.50, localHeuristic.heuristicScore, 0.50)
+            SmsVerdictLevel.SAFE -> maxOf(1.0 - (mlProb ?: 0.10), 1.0 - localHeuristic.heuristicScore)
         }.coerceIn(0.05, 0.99)
 
         val flags = buildList {
             addAll(localHeuristic.flags)
-            if (mlProb != null && isScam) {
-                add("TF-IDF + LogReg ML scam probability: ${(mlProb * 100).toInt()}%")
+            if (hardRuleOverride && mlProb != null && mlProb < mlThreshold) {
+                add("Safety rule override: multiple high-risk sender/link/urgency cues detected")
+            }
+            if (mlProb != null && verdictLevel != SmsVerdictLevel.SAFE) {
+                add("On-device TF-IDF + LogReg scam probability: ${(mlProb * 100).toInt()}%")
             }
         }.distinct()
 
-        val englishWarning = if (isScam) {
-            "Warning! This SMS appears to be a phishing scam. Do not click links, call unknown numbers, or share OTP or UPI PIN."
-        } else {
-            "This SMS appears genuine based on Indian DLT header rules and on-device ML classification."
-        }
-        val hindiWarning = if (isScam) {
-            "सावधान! यह धोखाधड़ी (Phishing) संदेश लगता है। किसी भी लिंक पर क्लिक न करें और OTP या UPI PIN किसी को न बताएं।"
-        } else {
-            "यह संदेश भारतीय DLT नियम और ML जांच के अनुसार सुरक्षित लगता है। फिर भी अनजान लिंक से सावधान रहें।"
+        val (englishWarning, hindiWarning) = when (verdictLevel) {
+            SmsVerdictLevel.SCAM -> {
+                "Warning! This SMS appears to be a phishing scam. Do not click links, call unknown numbers, or share OTP or UPI PIN." to
+                    "सावधान! यह धोखाधड़ी (Phishing) संदेश लगता है। किसी भी लिंक पर क्लिक न करें और OTP या UPI PIN किसी को न बताएं।"
+            }
+            SmsVerdictLevel.POSSIBLE_SCAM -> {
+                "Possible Scam! Suspicious patterns were detected in this message. Verify directly in your official bank app and never share OTP or PIN." to
+                    "संभावित धोखाधड़ी! इस संदेश में संदिग्ध संकेत मिले हैं। लिंक पर क्लिक न करें, सीधे अपने आधिकारिक बैंक ऐप में जांचें और OTP या PIN न बताएं।"
+            }
+            SmsVerdictLevel.SAFE -> {
+                "This SMS appears genuine based on Indian DLT header rules and on-device ML classification." to
+                    "यह संदेश भारतीय DLT नियम और ऑन-डिवाइस ML जांच के अनुसार सुरक्षित लगता है। फिर भी अनजान लिंक से सावधान रहें।"
+            }
         }
 
         return SmsUiState.Result(
             isScam = isScam,
+            verdictLevel = verdictLevel,
             confidence = confidence,
             senderId = sender.ifBlank { "Unknown" },
             isDltValid = localHeuristic.isDltValid,
@@ -722,7 +884,10 @@ class VeriPayViewModel(
             usedGemini = false,
             mlProbability = mlProb,
             topFeatures = mlPrediction?.topFeatures ?: emptyList(),
-            engineLabel = engineLabel
+            engineLabel = "On-device check",
+            verdictSource = "On-device check",
+            isFetchingSecondOpinion = isFetchingSecondOpinion,
+            escalationReason = escalationReason
         )
     }
 
@@ -997,7 +1162,7 @@ class VeriPayViewModelFactory(private val context: Context) : ViewModelProvider.
             prefsRepository = UserPreferencesRepository(appContext),
             geminiService = GeminiSecurityService(),
             voiceEngine = VoiceAlertEngine(appContext),
-            smsClassifier = OnDeviceSmsClassifier.fromAssets(appContext),
+            smsClassifier = SmishingClassifier.fromAssets(appContext),
             ocrEngine = OnDeviceOcrEngine(),
             fastApiClient = FastApiSecurityClient()
         ) as T

@@ -1,0 +1,2 @@
+id,sender,text,true_label,predicted_label,probability,language,difficulty,scam_type
+SMS_0498,VK-BNKVER,Notice from Axis Bank Card Services: An annual fee of Rs 1999 is scheduled for tomorrow. To waive this charge politely reply WAIVE and read out the verification code when our agent calls.,1,0,0.473143,en,hard,otp_phishing

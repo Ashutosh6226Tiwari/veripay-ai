@@ -218,27 +218,80 @@ fun VivaDemoScreen(
                         }
 
                         if (mlModelMetadata.vocabularySize > 0) {
+                            val boxColor = if (mlModelMetadata.provisional) {
+                                semantic.caution.copy(alpha = 0.12f)
+                            } else {
+                                semantic.safe.copy(alpha = 0.10f)
+                            }
+                            val textTint = if (mlModelMetadata.provisional) semantic.caution else semantic.safe
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = semantic.safe.copy(alpha = 0.10f)
+                                color = boxColor,
+                                border = BorderStroke(1.dp, textTint.copy(alpha = 0.45f)),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("ml_model_provenance_box")
                             ) {
-                                Text(
-                                    text = String.format(
-                                        Locale.US,
-                                        "Bundled ML: TF-IDF + LogReg · %d SMS · %d n-grams · F1 %.1f%%",
-                                        mlModelMetadata.datasetSize,
-                                        mlModelMetadata.vocabularySize,
-                                        mlModelMetadata.f1Score * 100.0
-                                    ),
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontFamily = JetBrainsMonoFamily,
-                                        fontWeight = FontWeight.SemiBold
-                                    ),
-                                    color = semantic.safe,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 12.dp, vertical = 8.dp)
-                                )
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = "Smishing ML · ${mlModelMetadata.backend}",
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontFamily = JetBrainsMonoFamily,
+                                                fontWeight = FontWeight.Bold
+                                            ),
+                                            color = textTint
+                                        )
+                                        if (mlModelMetadata.provisional) {
+                                            Surface(
+                                                shape = RoundedCornerShape(6.dp),
+                                                color = semantic.caution,
+                                                modifier = Modifier.testTag("ml_provisional_badge")
+                                            ) {
+                                                Text(
+                                                    text = "PROVISIONAL",
+                                                    style = MaterialTheme.typography.labelSmall.copy(
+                                                        fontFamily = JetBrainsMonoFamily,
+                                                        fontWeight = FontWeight.Bold
+                                                    ),
+                                                    color = Color.White,
+                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                    Text(
+                                        text = String.format(
+                                            Locale.US,
+                                            "%d synthetic SMS · %d n-grams · Full F1 %.1f%% · Hard F1 %.1f%% · Thr %.2f",
+                                            mlModelMetadata.datasetSize,
+                                            mlModelMetadata.vocabularySize,
+                                            mlModelMetadata.f1Score * 100.0,
+                                            mlModelMetadata.hardF1Score * 100.0,
+                                            mlModelMetadata.threshold
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontFamily = JetBrainsMonoFamily
+                                        ),
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = if (mlModelMetadata.provisional) {
+                                            "Synthetic benchmark only (not real-world accuracy). Provisional fallback weights — rerun ml/train_smishing.py with scikit-learn before reporting."
+                                        } else {
+                                            "Synthetic benchmark only — test metrics do not represent real-world accuracy."
+                                        },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                         }
 

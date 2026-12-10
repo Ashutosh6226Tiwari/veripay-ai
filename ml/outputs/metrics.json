@@ -1,0 +1,136 @@
+{
+  "dataset_is_synthetic": true,
+  "synthetic_disclaimer": "All messages in ml/data/smishing_dataset.csv are synthetic (source=synthetic, real=0). Reported metrics reflect performance on this synthetic benchmark only and do NOT represent real-world accuracy.",
+  "backend": "pure-python fallback",
+  "provisional": true,
+  "library_versions": {
+    "python": "3.11.2",
+    "scikit-learn": "not installed (fallback used)"
+  },
+  "random_seed": 42,
+  "dataset_counts": {
+    "total": 800,
+    "train": 560,
+    "val": 120,
+    "test": 120,
+    "test_hard_subset": 60,
+    "synthetic": 800,
+    "real": 0
+  },
+  "model_config": {
+    "text_only": true,
+    "word_ngram_range": [
+      1,
+      2
+    ],
+    "char_ngram_range": [
+      3,
+      5
+    ],
+    "sublinear_tf": true,
+    "norm": "l2",
+    "class_weight": "balanced",
+    "best_C": 2.0,
+    "tuned_threshold": 0.5,
+    "val_f1_at_threshold": 1.0,
+    "word_vocabulary_size": 2714,
+    "char_vocabulary_size": 6500,
+    "total_vocabulary_size": 9214
+  },
+  "escalation_band": {
+    "low": 0.3,
+    "high": 0.7,
+    "default_band": [
+      0.3,
+      0.7
+    ],
+    "tuned_threshold": 0.5,
+    "threshold_inside_band": true,
+    "adjusted_for_threshold": false,
+    "extra_trigger": "Also escalates to Gemini in Hybrid mode when SecurityParsers rules disagree with ML verdict."
+  },
+  "baselines": {
+    "rules_only": {
+      "full_test": {
+        "n_samples": 120,
+        "accuracy": 0.616667,
+        "precision_scam": 1.0,
+        "recall_scam": 0.233333,
+        "f1_scam": 0.378378,
+        "precision_genuine": 0.566038,
+        "recall_genuine": 1.0,
+        "f1_genuine": 0.722892,
+        "macro_f1": 0.550635,
+        "weighted_f1": 0.550635,
+        "roc_auc": 0.763472,
+        "confusion_matrix": {
+          "TN": 60,
+          "FP": 0,
+          "FN": 46,
+          "TP": 14
+        }
+      },
+      "hard_subset": {
+        "n_samples": 60,
+        "accuracy": 0.5,
+        "precision_scam": 0.0,
+        "recall_scam": 0.0,
+        "f1_scam": 0.0,
+        "precision_genuine": 0.5,
+        "recall_genuine": 1.0,
+        "f1_genuine": 0.666667,
+        "macro_f1": 0.333333,
+        "weighted_f1": 0.333333,
+        "roc_auc": 0.586111,
+        "confusion_matrix": {
+          "TN": 30,
+          "FP": 0,
+          "FN": 30,
+          "TP": 0
+        }
+      }
+    },
+    "tfidf_logreg": {
+      "full_test": {
+        "n_samples": 120,
+        "accuracy": 0.991667,
+        "precision_scam": 1.0,
+        "recall_scam": 0.983333,
+        "f1_scam": 0.991597,
+        "precision_genuine": 0.983607,
+        "recall_genuine": 1.0,
+        "f1_genuine": 0.991736,
+        "macro_f1": 0.991666,
+        "weighted_f1": 0.991666,
+        "roc_auc": 1.0,
+        "confusion_matrix": {
+          "TN": 60,
+          "FP": 0,
+          "FN": 1,
+          "TP": 59
+        }
+      },
+      "hard_subset": {
+        "n_samples": 60,
+        "accuracy": 0.983333,
+        "precision_scam": 1.0,
+        "recall_scam": 0.966667,
+        "f1_scam": 0.983051,
+        "precision_genuine": 0.967742,
+        "recall_genuine": 1.0,
+        "f1_genuine": 0.983607,
+        "macro_f1": 0.983329,
+        "weighted_f1": 0.983329,
+        "roc_auc": 1.0,
+        "confusion_matrix": {
+          "TN": 30,
+          "FP": 0,
+          "FN": 1,
+          "TP": 29
+        }
+      }
+    },
+    "gemini": "not measured"
+  },
+  "error_analysis_count": 1
+}

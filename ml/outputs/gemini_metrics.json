@@ -1,0 +1,6 @@
+{
+  "status": "not measured",
+  "reason": "No GEMINI_API_KEY or GOOGLE_API_KEY environment variable set locally.",
+  "dataset_is_synthetic": true,
+  "synthetic_disclaimer": "All messages in ml/data/smishing_dataset.csv are synthetic (source=synthetic, real=0). Reported metrics reflect performance on this synthetic benchmark only and do NOT represent real-world accuracy."
+}
