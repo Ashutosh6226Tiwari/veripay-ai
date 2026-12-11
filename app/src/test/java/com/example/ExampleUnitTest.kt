@@ -3,9 +3,11 @@ package com.example
 import com.example.data.local.ScamVpaEntity
 import com.example.domain.RiskLevel
 import com.example.domain.SecurityParsers
+import com.example.ml.OnDeviceOcrEngine
 import com.example.ml.SmishingClassifier
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -26,6 +28,49 @@ class ExampleUnitTest {
         val sms = "Rs. 500.00 credited to a/c XX1234 via UPI Ref No 412345678901 -SBI"
         assertEquals("412345678901", SecurityParsers.extractUtr(sms))
         assertEquals(500.0, SecurityParsers.extractAmount(sms) ?: 0.0, 0.01)
+    }
+
+    @Test
+    fun `extracts flexible spaced or hyphenated 12-digit UTRs without matching +91 mobile numbers`() {
+        assertEquals("412345678901", SecurityParsers.extractUtr("UPI Reference Number:\n4123 4567 8901"))
+        assertEquals("412345678901", SecurityParsers.extractUtr("UTR: 41234567 8901"))
+        assertEquals("412345678901", SecurityParsers.extractUtr("Ref: 4123-4567-8901"))
+        assertNull(SecurityParsers.extractUtr("Call support at +91 9876543210 immediately"))
+    }
+
+    @Test
+    fun `OnDeviceOcrEngine parses genuine receipt with status bar battery 91 and garbled rupee symbol`() {
+        val rawOcr = """
+            11:30 AM
+            4G
+            91
+            Payment Completed
+            ?500.00
+            Paid to: Local Kirana Merchant
+            From: Ramesh Kumar
+            UPI Reference Number:
+            4123 4567 8901
+            Bank: SBI UPI
+            Time: Today, 11:30 AM
+        """.trimIndent()
+
+        val parsed = OnDeviceOcrEngine.parseRawText(rawOcr)
+        assertEquals("412345678901", parsed.extractedUtr)
+        assertEquals(500.0, parsed.extractedAmount ?: 0.0, 0.01)
+        assertEquals("UPI Receipt", parsed.paymentApp)
+    }
+
+    @Test
+    fun `OnDeviceOcrEngine preserves doctored amount for mismatch detection`() {
+        val doctoredOcr = """
+            Payment Successful
+            ₹5000.00
+            UPI Ref No: 412345678901
+        """.trimIndent()
+
+        val parsed = OnDeviceOcrEngine.parseRawText(doctoredOcr)
+        assertEquals("412345678901", parsed.extractedUtr)
+        assertEquals(5000.0, parsed.extractedAmount ?: 0.0, 0.01)
     }
 
     @Test

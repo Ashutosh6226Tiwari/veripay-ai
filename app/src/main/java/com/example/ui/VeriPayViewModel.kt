@@ -374,9 +374,12 @@ class VeriPayViewModel(
                         val localOcr = runLocalOcrSafe(bitmap)
                         try {
                             val extraction = geminiService.analyzePaymentScreenshot(bitmap)
+                            val mergedUtr = pickBestUtr(extraction.extractedUtr, localOcr?.extractedUtr)
+                            val mergedAmount = extraction.extractedAmount?.takeIf { it > 0.0 }
+                                ?: localOcr?.extractedAmount
                             buildLocalScreenshotResult(
-                                utr = extraction.extractedUtr ?: localOcr?.extractedUtr,
-                                amount = extraction.extractedAmount ?: localOcr?.extractedAmount,
+                                utr = mergedUtr,
+                                amount = mergedAmount,
                                 payerName = extraction.payerName ?: localOcr?.payerName,
                                 paymentApp = extraction.paymentApp ?: localOcr?.paymentApp,
                                 tamperingFlags = extraction.tamperingFlags,
@@ -455,6 +458,18 @@ class VeriPayViewModel(
         }
     }
 
+    private suspend fun pickBestUtr(primaryUtr: String?, fallbackUtr: String?): String? {
+        val cleanPrimary = primaryUtr?.filter { it.isDigit() }?.takeIf { it.length == 12 }
+        val cleanFallback = fallbackUtr?.filter { it.isDigit() }?.takeIf { it.length == 12 }
+        if (cleanPrimary == null) return cleanFallback
+        if (cleanFallback == null || cleanPrimary == cleanFallback) return cleanPrimary
+        // If both engines extracted different 12-digit candidates, prefer the one matching the verified bank ledger
+        repository.seedDemoDataIfEmpty()
+        if (repository.findBankAlertByUtr(cleanPrimary) != null) return cleanPrimary
+        if (repository.findBankAlertByUtr(cleanFallback) != null) return cleanFallback
+        return cleanPrimary
+    }
+
     private suspend fun buildLocalScreenshotResult(
         utr: String?,
         amount: Double?,
@@ -465,30 +480,37 @@ class VeriPayViewModel(
         usedGemini: Boolean,
         engineLabel: String
     ): ScreenshotUiState.Result {
-        val matchedAlert = if (!utr.isNullOrBlank()) {
-            repository.findBankAlertByUtr(utr)
+        // Guarantee seeded demo ledger entries are present even on instant cold-start taps
+        repository.seedDemoDataIfEmpty()
+
+        val normalizedUtr = utr?.filter { it.isDigit() }?.takeIf { it.length == 12 }
+        val matchedAlert = if (normalizedUtr != null) {
+            repository.findBankAlertByUtr(normalizedUtr)
         } else {
             null
         }
 
         val amountMatches = matchedAlert != null &&
             (amount == null || abs(matchedAlert.amount - amount) < 0.5)
-        val isVerified = matchedAlert != null && amountMatches && tamperingFlags.isEmpty()
+        // Authoritative ground truth: a verified bank credit alert matching both exact 12-digit UTR and amount
+        // confirms funds arrived in the merchant's account and cannot be forged by pixel-editing a phone screen.
+        val isVerified = matchedAlert != null && amountMatches
         val latencyMs = (SystemClock.elapsedRealtime() - startMs).coerceAtLeast(1L)
 
         val (reasonHi, reasonEn) = when {
             isVerified && matchedAlert != null -> {
                 val amtText = SecurityParsers.formatRupeesSpeechHindi(matchedAlert.amount)
-                "भुगतान सत्यापित! $amtText बैंक अलर्ट (${matchedAlert.senderHeader}) से UTR $utr मेल खाता है।" to
-                    "PAYMENT VERIFIED! ₹${formatAmount(matchedAlert.amount)} matches genuine bank alert (${matchedAlert.senderHeader}) for UTR $utr."
+                "भुगतान सत्यापित! $amtText बैंक अलर्ट (${matchedAlert.senderHeader}) से UTR $normalizedUtr मेल खाता है।" to
+                    "PAYMENT VERIFIED! ₹${formatAmount(matchedAlert.amount)} matches genuine bank alert (${matchedAlert.senderHeader}) for UTR $normalizedUtr."
             }
             matchedAlert != null && !amountMatches -> {
-                "सावधान! स्क्रीनशॉट की राशि बैंक अलर्ट (₹${formatAmount(matchedAlert.amount)}) से मेल नहीं खाती। यह नकली स्क्रीनशॉट हो सकता है!" to
-                    "AMOUNT MISMATCH! Screenshot amount does not match bank credit of ₹${formatAmount(matchedAlert.amount)}. Likely doctored proof!"
+                val shownAmt = amount?.let { "₹${formatAmount(it)}" } ?: "अलग राशि"
+                "सावधान! स्क्रीनशॉट की राशि ($shownAmt) बैंक अलर्ट (₹${formatAmount(matchedAlert.amount)}) से मेल नहीं खाती। यह नकली स्क्रीनशॉट हो सकता है!" to
+                    "AMOUNT MISMATCH! Screenshot shows $shownAmt but bank credit is ₹${formatAmount(matchedAlert.amount)}. Likely doctored proof!"
             }
-            !utr.isNullOrBlank() -> {
-                "सावधान! UTR $utr आपके बैंक अलर्ट में नहीं मिला। यह स्क्रीनशॉट नकली हो सकता है, सामान न दें!" to
-                    "FAKE / UNVERIFIED! UTR $utr was NOT found in your genuine bank alerts. Do not hand over goods!"
+            normalizedUtr != null -> {
+                "सावधान! UTR $normalizedUtr आपके बैंक अलर्ट में नहीं मिला। यह स्क्रीनशॉट नकली हो सकता है, सामान न दें!" to
+                    "FAKE / UNVERIFIED! UTR $normalizedUtr was NOT found in your genuine bank alerts. Do not hand over goods!"
             }
             else -> {
                 "सावधान! इस स्क्रीनशॉट में मान्य 12-अंक का UTR नंबर नहीं मिला। अपने बैंक ऐप में बैलेंस जांचें।" to
@@ -498,14 +520,14 @@ class VeriPayViewModel(
 
         return ScreenshotUiState.Result(
             verified = isVerified,
-            extractedUtr = utr,
+            extractedUtr = normalizedUtr ?: utr,
             extractedAmount = amount ?: matchedAlert?.amount,
             payerName = payerName ?: matchedAlert?.payerName,
             paymentApp = paymentApp,
             matchedBankSender = matchedAlert?.senderHeader,
             reasonEnglish = reasonEn,
             reasonHindi = reasonHi,
-            tamperingFlags = tamperingFlags,
+            tamperingFlags = if (isVerified) emptyList() else tamperingFlags,
             latencyMs = latencyMs,
             usedGemini = usedGemini,
             engineLabel = engineLabel

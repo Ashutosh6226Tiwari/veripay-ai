@@ -84,7 +84,7 @@ class GeminiSecurityService {
             ),
             "tamperingFlags" to Schema.array(
                 items = Schema.string(),
-                description = "Any visual tampering or spoof cues noticed (e.g. misaligned fonts, edited digits, missing timestamp), empty array if clean"
+                description = "Concrete visual forgery or editing artifacts ONLY (e.g. pasted or misaligned digits, inconsistent background patch behind amount/UTR, overlapping text). Return an empty array if clean; NEVER flag normal photos of another phone screen, clean/generic UPI layouts, or 'Today' timestamps."
             ),
             "rawExtractedText" to Schema.string(
                 description = "Concise plain text transcription of key receipt fields"
@@ -140,8 +140,10 @@ class GeminiSecurityService {
 
     private val screenshotSystemPrompt =
         "You are VeriPay-AI, an Indian UPI payment screenshot OCR and fraud-cue analyst. " +
-            "Accurately read 12-digit UTR / UPI Reference Numbers (strip spaces so only 12 digits remain) and Rupee amounts. " +
-            "Never invent a UTR number if none is clearly readable."
+            "Accurately read 12-digit UTR / UPI Reference Numbers (strip spaces or hyphens so only 12 digits remain) and Rupee amounts. " +
+            "Never invent a UTR number if none is clearly readable. " +
+            "Only add entries to tamperingFlags for clear visual forgery/editing (such as altered or misaligned digits or patched background boxes); " +
+            "never flag a photo of a phone screen, a clean generic UPI UI, or a relative 'Today' timestamp as tampering."
 
     private val smsSystemPrompt =
         "You are VeriPay-AI, an Indian banking SMS smishing & UPI scam detector protecting senior citizens and small shopkeepers. " +
@@ -225,8 +227,8 @@ class GeminiSecurityService {
         val inputContent = content {
             image(scaled)
             text(
-                "Extract the 12-digit UPI Reference / UTR number, rupee amount, payer or payee name, " +
-                    "receipt app style, and any visual signs of editing or fraud from this UPI payment proof."
+                "Extract the 12-digit UPI Reference / UTR number (digits only), rupee amount, payer or payee name, " +
+                    "and payment app style from this UPI payment proof. Only report tamperingFlags if you see concrete pixel/font editing artifacts."
             )
         }
 

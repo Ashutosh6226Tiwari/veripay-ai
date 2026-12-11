@@ -7,7 +7,8 @@ object SecurityParsers {
     // Indian TRAI DLT header format, e.g., VM-SBIUPI, AD-HDFCBK, JD-ICICIB
     private val DLT_HEADER_REGEX = Regex("^[A-Z]{2}-[A-Z0-9]{5,6}$")
     private val MOBILE_NUMBER_REGEX = Regex("^(\\+91|91|0)?[6-9]\\d{9}$")
-    private val UTR_12_REGEX = Regex("(?<!\\d)(\\d{12})(?!\\d)")
+    private val UTR_12_REGEX = Regex("(?<![\\d+])(\\d{12})(?!\\d)")
+    private val UTR_GROUPED_REGEX = Regex("(?<![\\d+])(\\d{3,8}(?:[ \\t-]\\d{3,8}){1,3})(?!\\d)")
     private val AMOUNT_REGEX = Regex("(?:Rs\\.?|INR|₹)\\s*([0-9,]+(?:\\.\\d{1,2})?)", RegexOption.IGNORE_CASE)
     private val SHORT_URL_REGEX = Regex(
         "(bit\\.ly|tinyurl\\.com|t\\.co|cutt\\.ly|rb\\.gy|shorturl|ngrok|http://|https://\\S*kyc|\\S*verify\\S*\\.\\w+)",
@@ -33,13 +34,18 @@ object SecurityParsers {
     }
 
     fun extractUtr(text: String): String? {
-        // Also support spaced 12-digit UTRs like "4123 4567 8901"
+        // 1. Direct contiguous 12-digit UTR (excluding +91 mobile numbers)
         val direct = UTR_12_REGEX.find(text)?.groupValues?.getOrNull(1)
         if (direct != null) return direct
-        val compactDigits = Regex("(\\d{4})\\s+(\\d{4})\\s+(\\d{4})").find(text)
-        return compactDigits?.let {
-            it.groupValues[1] + it.groupValues[2] + it.groupValues[3]
+
+        // 2. Flexible spaced or hyphenated 12-digit UTRs (e.g., "4123 4567 8901", "41234567 8901", "4123-4567-8901")
+        for (match in UTR_GROUPED_REGEX.findAll(text)) {
+            val raw = match.groupValues[1].trim()
+            if (raw.startsWith("91 ") || raw.startsWith("91-")) continue
+            val digitsOnly = raw.filter { it.isDigit() }
+            if (digitsOnly.length == 12) return digitsOnly
         }
+        return null
     }
 
     fun extractAmount(text: String): Double? {
